@@ -32,11 +32,26 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
+  function postAuthRedirect() {
+    try {
+      const pending = sessionStorage.getItem("facepilot.pendingInvite");
+      if (pending) {
+        sessionStorage.removeItem("facepilot.pendingInvite");
+        navigate({ to: "/invite/$token", params: { token: pending } });
+        return;
+      }
+    } catch {
+      /* ignore */
+    }
+    navigate({ to: "/onboarding" });
+  }
+
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) navigate({ to: "/dashboard" });
+      if (session) postAuthRedirect();
     });
-  }, [navigate]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function handleSignIn(e: React.FormEvent) {
     e.preventDefault();
@@ -53,7 +68,7 @@ function AuthPage() {
       return;
     }
     toast.success("Welcome back");
-    navigate({ to: "/dashboard" });
+    postAuthRedirect();
   }
 
   async function handleSignUp(e: React.FormEvent) {
