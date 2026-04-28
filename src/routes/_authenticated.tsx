@@ -9,9 +9,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 import {
   LayoutDashboard, FileText, MessageSquare, ShieldCheck, TrendingUp,
-  BarChart3, Scroll, Settings, LogOut, Sparkles, Bell, Facebook,
+  BarChart3, Scroll, Settings, LogOut, Sparkles, Facebook, CalendarClock,
 } from "lucide-react";
 import { Loader2 } from "lucide-react";
+import { NotificationsBell } from "@/components/dashboard/NotificationsBell";
+import { WorkspaceSwitcher } from "@/components/dashboard/WorkspaceSwitcher";
 
 export const Route = createFileRoute("/_authenticated")({
   component: AuthenticatedLayout,
@@ -21,6 +23,7 @@ const navItems = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/pages", label: "Pages", icon: Facebook },
   { to: "/content", label: "Content Studio", icon: FileText },
+  { to: "/calendar", label: "Calendar", icon: CalendarClock },
   { to: "/inbox", label: "Inbox", icon: MessageSquare },
   { to: "/approvals", label: "Approvals", icon: ShieldCheck },
   { to: "/trends", label: "Trends", icon: TrendingUp },
@@ -99,11 +102,9 @@ function AuthenticatedLayout() {
       <div className="flex-1 flex flex-col min-w-0">
         <header className="h-16 border-b border-border flex items-center justify-between px-6 glass sticky top-0 z-40">
           <div className="md:hidden"><Logo size="sm" /></div>
+          <div className="hidden md:block"><WorkspaceSwitcher /></div>
           <div className="flex items-center gap-3 ml-auto">
-            <Button variant="ghost" size="icon" className="relative">
-              <Bell className="h-4 w-4" />
-              <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-primary animate-pulse-glow" />
-            </Button>
+            <NotificationsBell />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="gap-2 px-2">
