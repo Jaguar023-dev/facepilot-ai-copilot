@@ -132,6 +132,14 @@ function TrendsPage() {
               <div className="text-[10px] text-muted-foreground mt-2">
                 {formatDistanceToNow(new Date(t.created_at), { addSuffix: true })}
               </div>
+              <Button
+                size="sm"
+                variant="outline"
+                className="mt-3 w-full h-8 text-xs"
+                onClick={() => createPostFromTrend(t)}
+              >
+                <PenLine className="h-3 w-3 mr-1.5" /> Create post from this trend
+              </Button>
             </div>
           ))}
         </div>
