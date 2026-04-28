@@ -295,6 +295,56 @@ export type Database = {
           },
         ]
       }
+      integration_credentials: {
+        Row: {
+          configured_by: string | null
+          created_at: string
+          id: string
+          meta_app_id: string | null
+          meta_app_secret: string | null
+          meta_graph_version: string | null
+          meta_redirect_uri: string | null
+          meta_webhook_verify_token: string | null
+          provider: string
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          configured_by?: string | null
+          created_at?: string
+          id?: string
+          meta_app_id?: string | null
+          meta_app_secret?: string | null
+          meta_graph_version?: string | null
+          meta_redirect_uri?: string | null
+          meta_webhook_verify_token?: string | null
+          provider?: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          configured_by?: string | null
+          created_at?: string
+          id?: string
+          meta_app_id?: string | null
+          meta_app_secret?: string | null
+          meta_graph_version?: string | null
+          meta_redirect_uri?: string | null
+          meta_webhook_verify_token?: string | null
+          provider?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "integration_credentials_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       messages: {
         Row: {
           ai_handled: boolean | null
