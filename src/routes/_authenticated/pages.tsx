@@ -13,7 +13,7 @@ import { syncFacebookPages, scanBrandVoice } from "@/server/meta.functions";
 export const Route = createFileRoute("/_authenticated/pages")({
   head: () => ({ meta: [{ title: "Pages — FACEPILOT AI" }] }),
   component: PagesPage,
-  validateSearch: (s) => ({
+  validateSearch: (s: Record<string, unknown>): { meta_connected?: string; meta_error?: string; pages?: string } => ({
     meta_connected: typeof s.meta_connected === "string" ? s.meta_connected : undefined,
     meta_error: typeof s.meta_error === "string" ? s.meta_error : undefined,
     pages: typeof s.pages === "string" ? s.pages : undefined,
