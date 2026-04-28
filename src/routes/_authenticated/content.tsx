@@ -20,6 +20,10 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/content")({
   head: () => ({ meta: [{ title: "Content Studio — FACEPILOT AI" }] }),
+  validateSearch: (s: Record<string, unknown>): { topic?: string; lang?: string } => ({
+    topic: typeof s.topic === "string" ? s.topic : undefined,
+    lang: typeof s.lang === "string" ? s.lang : undefined,
+  }),
   component: ContentStudio,
 });
 
@@ -29,9 +33,10 @@ interface PageOpt {
 }
 
 function ContentStudio() {
-  const [topic, setTopic] = useState("");
+  const search = Route.useSearch();
+  const [topic, setTopic] = useState(search.topic ?? "");
   const [tone, setTone] = useState("friendly, on-brand, with a clear CTA");
-  const [language, setLanguage] = useState("English");
+  const [language, setLanguage] = useState(!search.lang || search.lang === "en" ? "English" : search.lang);
   const [loading, setLoading] = useState(false);
   const [draft, setDraft] = useState<{ content: string; reasoning: string; risk: string; predictedEngagement: string } | null>(
     null,

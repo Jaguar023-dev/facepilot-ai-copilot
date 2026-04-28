@@ -1,11 +1,11 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { PageContainer, PageHeader } from "@/components/dashboard/PageHeader";
 import { EmptyState } from "@/components/dashboard/StatCard";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { TrendingUp, Sparkles, Loader2, Wand2 } from "lucide-react";
+import { TrendingUp, Sparkles, Loader2, Wand2, PenLine } from "lucide-react";
 import { toast } from "sonner";
 import { discoverTrends } from "@/server/trends.functions";
 import { formatDistanceToNow } from "date-fns";
@@ -28,9 +28,15 @@ interface TrendRow {
 }
 
 function TrendsPage() {
+  const navigate = useNavigate();
   const [trends, setTrends] = useState<TrendRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [discovering, setDiscovering] = useState(false);
+
+  function createPostFromTrend(t: TrendRow) {
+    const topic = `${t.topic}${t.description ? ` — ${t.description}` : ""}`;
+    void navigate({ to: "/content", search: { topic, lang: t.language ?? "en" } });
+  }
 
   useEffect(() => {
     void load();
@@ -126,6 +132,14 @@ function TrendsPage() {
               <div className="text-[10px] text-muted-foreground mt-2">
                 {formatDistanceToNow(new Date(t.created_at), { addSuffix: true })}
               </div>
+              <Button
+                size="sm"
+                variant="outline"
+                className="mt-3 w-full h-8 text-xs"
+                onClick={() => createPostFromTrend(t)}
+              >
+                <PenLine className="h-3 w-3 mr-1.5" /> Create post from this trend
+              </Button>
             </div>
           ))}
         </div>

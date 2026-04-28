@@ -4,6 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { MetaIntegrationCard } from "@/components/dashboard/MetaIntegrationCard";
+import { TeamMembersCard } from "@/components/dashboard/TeamMembersCard";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({ meta: [{ title: "Settings — FACEPILOT AI" }] }),
@@ -14,7 +15,7 @@ function SettingsPage() {
   const { user } = useAuth();
   return (
     <PageContainer>
-      <PageHeader title="Settings" description="Manage your account, integrations, and AI preferences." />
+      <PageHeader title="Settings" description="Manage your account, team, and integrations." />
       <div className="grid gap-6 max-w-3xl">
         <div className="glass rounded-2xl p-6">
           <h3 className="font-display font-semibold mb-4">Account</h3>
@@ -26,6 +27,7 @@ function SettingsPage() {
           </div>
         </div>
 
+        <TeamMembersCard />
         <MetaIntegrationCard />
       </div>
     </PageContainer>

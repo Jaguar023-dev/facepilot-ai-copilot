@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import {
   LayoutDashboard, FileText, MessageSquare, ShieldCheck, TrendingUp,
-  BarChart3, Scroll, Settings, LogOut, Sparkles, Facebook, CalendarClock,
+  BarChart3, Scroll, Settings, LogOut, Sparkles, Facebook, CalendarClock, Rocket,
 } from "lucide-react";
 import { Loader2 } from "lucide-react";
 import { NotificationsBell } from "@/components/dashboard/NotificationsBell";
@@ -21,6 +21,7 @@ export const Route = createFileRoute("/_authenticated")({
 
 const navItems = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/onboarding", label: "Get started", icon: Rocket },
   { to: "/pages", label: "Pages", icon: Facebook },
   { to: "/content", label: "Content Studio", icon: FileText },
   { to: "/calendar", label: "Calendar", icon: CalendarClock },

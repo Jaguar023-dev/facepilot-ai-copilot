@@ -19,6 +19,7 @@ import {
   Legend,
 } from "recharts";
 import { FileText, MessageSquare, ShieldCheck, Sparkles } from "lucide-react";
+import { PageInsightsCard } from "@/components/dashboard/PageInsightsCard";
 
 export const Route = createFileRoute("/_authenticated/analytics")({
   head: () => ({ meta: [{ title: "Analytics — FACEPILOT AI" }] }),
@@ -167,6 +168,10 @@ function AnalyticsPage() {
               </BarChart>
             </ResponsiveContainer>
           </div>
+        </div>
+
+        <div className="lg:col-span-3">
+          <PageInsightsCard />
         </div>
       </div>
     </PageContainer>
