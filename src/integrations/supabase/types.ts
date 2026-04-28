@@ -14,16 +14,801 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      ai_actions: {
+        Row: {
+          action_type: string
+          approval_state: string | null
+          confidence: number | null
+          created_at: string
+          description: string | null
+          id: string
+          input: Json | null
+          outcome: string | null
+          output: Json | null
+          page_id: string | null
+          source: string | null
+          user_id: string
+          user_override: boolean | null
+        }
+        Insert: {
+          action_type: string
+          approval_state?: string | null
+          confidence?: number | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          input?: Json | null
+          outcome?: string | null
+          output?: Json | null
+          page_id?: string | null
+          source?: string | null
+          user_id: string
+          user_override?: boolean | null
+        }
+        Update: {
+          action_type?: string
+          approval_state?: string | null
+          confidence?: number | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          input?: Json | null
+          outcome?: string | null
+          output?: Json | null
+          page_id?: string | null
+          source?: string | null
+          user_id?: string
+          user_override?: boolean | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_actions_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "pages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      approvals: {
+        Row: {
+          action_type: string
+          ai_reasoning: string | null
+          confidence: number | null
+          created_at: string
+          id: string
+          page_id: string
+          payload: Json
+          reviewed_at: string | null
+          reviewed_by: string | null
+          reviewer_notes: string | null
+          risk_level: Database["public"]["Enums"]["risk_level"]
+          status: Database["public"]["Enums"]["approval_status"]
+          user_id: string
+        }
+        Insert: {
+          action_type: string
+          ai_reasoning?: string | null
+          confidence?: number | null
+          created_at?: string
+          id?: string
+          page_id: string
+          payload: Json
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          reviewer_notes?: string | null
+          risk_level?: Database["public"]["Enums"]["risk_level"]
+          status?: Database["public"]["Enums"]["approval_status"]
+          user_id: string
+        }
+        Update: {
+          action_type?: string
+          ai_reasoning?: string | null
+          confidence?: number | null
+          created_at?: string
+          id?: string
+          page_id?: string
+          payload?: Json
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          reviewer_notes?: string | null
+          risk_level?: Database["public"]["Enums"]["risk_level"]
+          status?: Database["public"]["Enums"]["approval_status"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "approvals_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "pages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      audit_logs: {
+        Row: {
+          created_at: string
+          description: string | null
+          event_type: string
+          id: string
+          ip_address: string | null
+          metadata: Json | null
+          page_id: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          event_type: string
+          id?: string
+          ip_address?: string | null
+          metadata?: Json | null
+          page_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          event_type?: string
+          id?: string
+          ip_address?: string | null
+          metadata?: Json | null
+          page_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audit_logs_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "pages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      comments: {
+        Row: {
+          ai_confidence: number | null
+          ai_draft_reply: string | null
+          author_fb_id: string | null
+          author_name: string | null
+          content: string
+          created_at: string
+          fb_comment_id: string | null
+          id: string
+          intent: string | null
+          is_hidden: boolean | null
+          is_spam: boolean | null
+          language: string | null
+          page_id: string
+          post_id: string | null
+          replied_at: string | null
+          risk_level: Database["public"]["Enums"]["risk_level"] | null
+          sentiment: Database["public"]["Enums"]["sentiment"] | null
+        }
+        Insert: {
+          ai_confidence?: number | null
+          ai_draft_reply?: string | null
+          author_fb_id?: string | null
+          author_name?: string | null
+          content: string
+          created_at?: string
+          fb_comment_id?: string | null
+          id?: string
+          intent?: string | null
+          is_hidden?: boolean | null
+          is_spam?: boolean | null
+          language?: string | null
+          page_id: string
+          post_id?: string | null
+          replied_at?: string | null
+          risk_level?: Database["public"]["Enums"]["risk_level"] | null
+          sentiment?: Database["public"]["Enums"]["sentiment"] | null
+        }
+        Update: {
+          ai_confidence?: number | null
+          ai_draft_reply?: string | null
+          author_fb_id?: string | null
+          author_name?: string | null
+          content?: string
+          created_at?: string
+          fb_comment_id?: string | null
+          id?: string
+          intent?: string | null
+          is_hidden?: boolean | null
+          is_spam?: boolean | null
+          language?: string | null
+          page_id?: string
+          post_id?: string | null
+          replied_at?: string | null
+          risk_level?: Database["public"]["Enums"]["risk_level"] | null
+          sentiment?: Database["public"]["Enums"]["sentiment"] | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comments_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "pages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comments_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      facebook_connections: {
+        Row: {
+          access_token: string
+          created_at: string
+          fb_name: string | null
+          fb_user_id: string
+          id: string
+          last_health_check: string | null
+          scopes: string[] | null
+          status: string
+          token_expires_at: string | null
+          updated_at: string
+          user_id: string
+          workspace_id: string | null
+        }
+        Insert: {
+          access_token: string
+          created_at?: string
+          fb_name?: string | null
+          fb_user_id: string
+          id?: string
+          last_health_check?: string | null
+          scopes?: string[] | null
+          status?: string
+          token_expires_at?: string | null
+          updated_at?: string
+          user_id: string
+          workspace_id?: string | null
+        }
+        Update: {
+          access_token?: string
+          created_at?: string
+          fb_name?: string | null
+          fb_user_id?: string
+          id?: string
+          last_health_check?: string | null
+          scopes?: string[] | null
+          status?: string
+          token_expires_at?: string | null
+          updated_at?: string
+          user_id?: string
+          workspace_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "facebook_connections_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      messages: {
+        Row: {
+          ai_handled: boolean | null
+          content: string
+          conversation_id: string
+          created_at: string
+          direction: string
+          fb_user_id: string | null
+          id: string
+          intent: string | null
+          language: string | null
+          needs_human: boolean | null
+          page_id: string
+          sentiment: Database["public"]["Enums"]["sentiment"] | null
+          urgency: string | null
+          user_name: string | null
+        }
+        Insert: {
+          ai_handled?: boolean | null
+          content: string
+          conversation_id: string
+          created_at?: string
+          direction: string
+          fb_user_id?: string | null
+          id?: string
+          intent?: string | null
+          language?: string | null
+          needs_human?: boolean | null
+          page_id: string
+          sentiment?: Database["public"]["Enums"]["sentiment"] | null
+          urgency?: string | null
+          user_name?: string | null
+        }
+        Update: {
+          ai_handled?: boolean | null
+          content?: string
+          conversation_id?: string
+          created_at?: string
+          direction?: string
+          fb_user_id?: string | null
+          id?: string
+          intent?: string | null
+          language?: string | null
+          needs_human?: boolean | null
+          page_id?: string
+          sentiment?: Database["public"]["Enums"]["sentiment"] | null
+          urgency?: string | null
+          user_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "pages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          id: string
+          link: string | null
+          metadata: Json | null
+          read: boolean | null
+          title: string
+          type: Database["public"]["Enums"]["notification_type"]
+          user_id: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          link?: string | null
+          metadata?: Json | null
+          read?: boolean | null
+          title: string
+          type: Database["public"]["Enums"]["notification_type"]
+          user_id: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          link?: string | null
+          metadata?: Json | null
+          read?: boolean | null
+          title?: string
+          type?: Database["public"]["Enums"]["notification_type"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      page_intelligence: {
+        Row: {
+          audience_profile: Json | null
+          brand_voice: Json | null
+          competitor_pages: string[] | null
+          created_at: string
+          geographic_distribution: Json | null
+          id: string
+          language_distribution: Json | null
+          last_scanned_at: string | null
+          moderation_sensitivity: string | null
+          page_id: string
+          peak_hours: Json | null
+          scan_status: string | null
+          tone: string | null
+          top_themes: string[] | null
+          updated_at: string
+        }
+        Insert: {
+          audience_profile?: Json | null
+          brand_voice?: Json | null
+          competitor_pages?: string[] | null
+          created_at?: string
+          geographic_distribution?: Json | null
+          id?: string
+          language_distribution?: Json | null
+          last_scanned_at?: string | null
+          moderation_sensitivity?: string | null
+          page_id: string
+          peak_hours?: Json | null
+          scan_status?: string | null
+          tone?: string | null
+          top_themes?: string[] | null
+          updated_at?: string
+        }
+        Update: {
+          audience_profile?: Json | null
+          brand_voice?: Json | null
+          competitor_pages?: string[] | null
+          created_at?: string
+          geographic_distribution?: Json | null
+          id?: string
+          language_distribution?: Json | null
+          last_scanned_at?: string | null
+          moderation_sensitivity?: string | null
+          page_id?: string
+          peak_hours?: Json | null
+          scan_status?: string | null
+          tone?: string | null
+          top_themes?: string[] | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "page_intelligence_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: true
+            referencedRelation: "pages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pages: {
+        Row: {
+          assistant_config: Json | null
+          assistant_enabled: boolean | null
+          category: string | null
+          connection_id: string | null
+          created_at: string
+          fb_page_id: string
+          follower_count: number | null
+          id: string
+          name: string
+          page_access_token: string | null
+          picture_url: string | null
+          posting_timezone: string | null
+          primary_language: string | null
+          supported_languages: string[] | null
+          updated_at: string
+          user_id: string
+          workspace_id: string | null
+        }
+        Insert: {
+          assistant_config?: Json | null
+          assistant_enabled?: boolean | null
+          category?: string | null
+          connection_id?: string | null
+          created_at?: string
+          fb_page_id: string
+          follower_count?: number | null
+          id?: string
+          name: string
+          page_access_token?: string | null
+          picture_url?: string | null
+          posting_timezone?: string | null
+          primary_language?: string | null
+          supported_languages?: string[] | null
+          updated_at?: string
+          user_id: string
+          workspace_id?: string | null
+        }
+        Update: {
+          assistant_config?: Json | null
+          assistant_enabled?: boolean | null
+          category?: string | null
+          connection_id?: string | null
+          created_at?: string
+          fb_page_id?: string
+          follower_count?: number | null
+          id?: string
+          name?: string
+          page_access_token?: string | null
+          picture_url?: string | null
+          posting_timezone?: string | null
+          primary_language?: string | null
+          supported_languages?: string[] | null
+          updated_at?: string
+          user_id?: string
+          workspace_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pages_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "facebook_connections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pages_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      posts: {
+        Row: {
+          actual_engagement: Json | null
+          ai_generated: boolean | null
+          ai_reasoning: string | null
+          content: string
+          created_at: string
+          fb_post_id: string | null
+          id: string
+          language: string | null
+          media_urls: string[] | null
+          page_id: string
+          predicted_engagement: number | null
+          published_at: string | null
+          risk_level: Database["public"]["Enums"]["risk_level"] | null
+          risk_score: number | null
+          scheduled_for: string | null
+          status: Database["public"]["Enums"]["post_status"]
+          target_audience: string | null
+          trend_source: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          actual_engagement?: Json | null
+          ai_generated?: boolean | null
+          ai_reasoning?: string | null
+          content: string
+          created_at?: string
+          fb_post_id?: string | null
+          id?: string
+          language?: string | null
+          media_urls?: string[] | null
+          page_id: string
+          predicted_engagement?: number | null
+          published_at?: string | null
+          risk_level?: Database["public"]["Enums"]["risk_level"] | null
+          risk_score?: number | null
+          scheduled_for?: string | null
+          status?: Database["public"]["Enums"]["post_status"]
+          target_audience?: string | null
+          trend_source?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          actual_engagement?: Json | null
+          ai_generated?: boolean | null
+          ai_reasoning?: string | null
+          content?: string
+          created_at?: string
+          fb_post_id?: string | null
+          id?: string
+          language?: string | null
+          media_urls?: string[] | null
+          page_id?: string
+          predicted_engagement?: number | null
+          published_at?: string | null
+          risk_level?: Database["public"]["Enums"]["risk_level"] | null
+          risk_score?: number | null
+          scheduled_for?: string | null
+          status?: Database["public"]["Enums"]["post_status"]
+          target_audience?: string | null
+          trend_source?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "posts_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "pages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          display_name: string | null
+          email: string | null
+          id: string
+          locale: string | null
+          timezone: string | null
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          email?: string | null
+          id: string
+          locale?: string | null
+          timezone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          email?: string | null
+          id?: string
+          locale?: string | null
+          timezone?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      trends: {
+        Row: {
+          category: string | null
+          created_at: string
+          description: string | null
+          expires_at: string | null
+          id: string
+          language: string | null
+          page_id: string | null
+          region: string | null
+          relevance_score: number | null
+          source: string | null
+          topic: string
+          velocity: number | null
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          description?: string | null
+          expires_at?: string | null
+          id?: string
+          language?: string | null
+          page_id?: string | null
+          region?: string | null
+          relevance_score?: number | null
+          source?: string | null
+          topic: string
+          velocity?: number | null
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          description?: string | null
+          expires_at?: string | null
+          id?: string
+          language?: string | null
+          page_id?: string | null
+          region?: string | null
+          relevance_score?: number | null
+          source?: string | null
+          topic?: string
+          velocity?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trends_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "pages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      workspace_members: {
+        Row: {
+          created_at: string
+          id: string
+          role: string
+          user_id: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role?: string
+          user_id: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: string
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_members_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workspaces: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          owner_id: string
+          plan: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          owner_id: string
+          plan?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          owner_id?: string
+          plan?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_workspace_member: {
+        Args: { _user_id: string; _workspace_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "member" | "viewer"
+      approval_status: "pending" | "approved" | "rejected" | "auto_approved"
+      notification_type:
+        | "approval_needed"
+        | "high_risk"
+        | "viral_opportunity"
+        | "sentiment_spike"
+        | "inbox_escalation"
+        | "token_expiry"
+        | "moderation"
+        | "performance_win"
+        | "system"
+      post_status:
+        | "draft"
+        | "pending_approval"
+        | "scheduled"
+        | "published"
+        | "failed"
+        | "rejected"
+      risk_level: "low" | "medium" | "high" | "critical"
+      sentiment: "positive" | "neutral" | "negative" | "mixed"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +935,30 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "member", "viewer"],
+      approval_status: ["pending", "approved", "rejected", "auto_approved"],
+      notification_type: [
+        "approval_needed",
+        "high_risk",
+        "viral_opportunity",
+        "sentiment_spike",
+        "inbox_escalation",
+        "token_expiry",
+        "moderation",
+        "performance_win",
+        "system",
+      ],
+      post_status: [
+        "draft",
+        "pending_approval",
+        "scheduled",
+        "published",
+        "failed",
+        "rejected",
+      ],
+      risk_level: ["low", "medium", "high", "critical"],
+      sentiment: ["positive", "neutral", "negative", "mixed"],
+    },
   },
 } as const
