@@ -74,9 +74,14 @@ export const Route = createFileRoute("/api/public/meta/webhook")({
       },
 
       POST: async ({ request }) => {
+        const raw = await request.text();
+        const sig = request.headers.get("x-hub-signature-256");
+        const ok = await verifySignature(raw, sig);
+        if (!ok) return new Response("Invalid signature", { status: 401 });
+
         let body: { object?: string; entry?: FbEntry[] };
         try {
-          body = await request.json();
+          body = JSON.parse(raw);
         } catch {
           return new Response("Bad JSON", { status: 400 });
         }
