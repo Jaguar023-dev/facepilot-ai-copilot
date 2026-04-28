@@ -144,3 +144,36 @@ export async function fetchRecentPagePosts(
   const json = (await res.json()) as { data: Array<{ id: string; message?: string; created_time: string }> };
   return json.data ?? [];
 }
+
+export interface PageInsightMetric {
+  name: string;
+  period: string;
+  values: Array<{ value: number | Record<string, number>; end_time?: string }>;
+  title?: string;
+  description?: string;
+}
+
+export async function fetchPageInsights(
+  creds: MetaCreds,
+  pageId: string,
+  pageToken: string,
+  metrics: string[] = [
+    "page_impressions",
+    "page_post_engagements",
+    "page_fans",
+    "page_views_total",
+  ],
+  period: "day" | "week" | "days_28" = "day",
+): Promise<PageInsightMetric[]> {
+  const url = new URL(graphUrl(creds.meta_graph_version, `/${pageId}/insights`));
+  url.searchParams.set("metric", metrics.join(","));
+  url.searchParams.set("period", period);
+  url.searchParams.set("access_token", pageToken);
+  const res = await fetch(url.toString());
+  if (!res.ok) {
+    // Don't throw — Page Insights requires app review approval; just return [].
+    return [];
+  }
+  const json = (await res.json()) as { data?: PageInsightMetric[] };
+  return json.data ?? [];
+}
