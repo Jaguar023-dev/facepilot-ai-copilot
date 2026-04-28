@@ -1,6 +1,32 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { createHmac, timingSafeEqual } from "crypto";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { findCredsByVerifyToken } from "@/server/meta.helpers";
+
+// Verify Meta's X-Hub-Signature-256 header against any configured app secret.
+async function verifySignature(rawBody: string, signature: string | null): Promise<boolean> {
+  if (!signature || !signature.startsWith("sha256=")) return false;
+  const provided = signature.slice("sha256=".length);
+  const { data: creds } = await supabaseAdmin
+    .from("integration_credentials")
+    .select("meta_app_secret")
+    .eq("provider", "meta");
+  for (const c of creds ?? []) {
+    if (!c.meta_app_secret) continue;
+    const expected = createHmac("sha256", c.meta_app_secret).update(rawBody).digest("hex");
+    try {
+      if (
+        provided.length === expected.length &&
+        timingSafeEqual(Buffer.from(provided, "hex"), Buffer.from(expected, "hex"))
+      ) {
+        return true;
+      }
+    } catch {
+      // length mismatch — skip
+    }
+  }
+  return false;
+}
 
 interface FbChange {
   field: string;
