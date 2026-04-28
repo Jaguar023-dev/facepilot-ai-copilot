@@ -18,7 +18,7 @@ interface PageRow {
   name: string;
   category: string | null;
   follower_count: number | null;
-  assistant_enabled: boolean;
+  assistant_enabled: boolean | null;
 }
 
 function PagesPage() {
@@ -78,7 +78,7 @@ function PagesPage() {
                   <div className="font-display font-semibold">{p.name}</div>
                   <div className="text-xs text-muted-foreground mt-1">{p.category ?? "Page"} · {p.follower_count ?? 0} followers</div>
                 </div>
-                <Switch checked={p.assistant_enabled} onCheckedChange={(v) => toggle(p.id, v)} />
+                <Switch checked={!!p.assistant_enabled} onCheckedChange={(v) => toggle(p.id, v)} />
               </div>
               <div className="mt-4 pt-4 border-t border-border flex items-center justify-between">
                 <span className="text-xs text-muted-foreground">{p.assistant_enabled ? "AI active" : "Paused"}</span>
