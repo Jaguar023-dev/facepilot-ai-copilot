@@ -22,6 +22,7 @@ import { Route as AuthenticatedAuditRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedApprovalsRouteImport } from './routes/_authenticated/approvals'
 import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authenticated/analytics'
 import { Route as ApiPublicMetaWebhookRouteImport } from './routes/api.public.meta.webhook'
+import { Route as ApiPublicHooksPublishScheduledRouteImport } from './routes/api.public.hooks.publish-scheduled'
 import { Route as ApiPublicMetaOauthStartRouteImport } from './routes/api.public.meta.oauth.start'
 import { Route as ApiPublicMetaOauthCallbackRouteImport } from './routes/api.public.meta.oauth.callback'
 
@@ -89,6 +90,12 @@ const ApiPublicMetaWebhookRoute = ApiPublicMetaWebhookRouteImport.update({
   path: '/api/public/meta/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHooksPublishScheduledRoute =
+  ApiPublicHooksPublishScheduledRouteImport.update({
+    id: '/api/public/hooks/publish-scheduled',
+    path: '/api/public/hooks/publish-scheduled',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicMetaOauthStartRoute = ApiPublicMetaOauthStartRouteImport.update({
   id: '/api/public/meta/oauth/start',
   path: '/api/public/meta/oauth/start',
@@ -113,6 +120,7 @@ export interface FileRoutesByFullPath {
   '/pages': typeof AuthenticatedPagesRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/trends': typeof AuthenticatedTrendsRoute
+  '/api/public/hooks/publish-scheduled': typeof ApiPublicHooksPublishScheduledRoute
   '/api/public/meta/webhook': typeof ApiPublicMetaWebhookRoute
   '/api/public/meta/oauth/callback': typeof ApiPublicMetaOauthCallbackRoute
   '/api/public/meta/oauth/start': typeof ApiPublicMetaOauthStartRoute
@@ -129,6 +137,7 @@ export interface FileRoutesByTo {
   '/pages': typeof AuthenticatedPagesRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/trends': typeof AuthenticatedTrendsRoute
+  '/api/public/hooks/publish-scheduled': typeof ApiPublicHooksPublishScheduledRoute
   '/api/public/meta/webhook': typeof ApiPublicMetaWebhookRoute
   '/api/public/meta/oauth/callback': typeof ApiPublicMetaOauthCallbackRoute
   '/api/public/meta/oauth/start': typeof ApiPublicMetaOauthStartRoute
@@ -147,6 +156,7 @@ export interface FileRoutesById {
   '/_authenticated/pages': typeof AuthenticatedPagesRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/trends': typeof AuthenticatedTrendsRoute
+  '/api/public/hooks/publish-scheduled': typeof ApiPublicHooksPublishScheduledRoute
   '/api/public/meta/webhook': typeof ApiPublicMetaWebhookRoute
   '/api/public/meta/oauth/callback': typeof ApiPublicMetaOauthCallbackRoute
   '/api/public/meta/oauth/start': typeof ApiPublicMetaOauthStartRoute
@@ -165,6 +175,7 @@ export interface FileRouteTypes {
     | '/pages'
     | '/settings'
     | '/trends'
+    | '/api/public/hooks/publish-scheduled'
     | '/api/public/meta/webhook'
     | '/api/public/meta/oauth/callback'
     | '/api/public/meta/oauth/start'
@@ -181,6 +192,7 @@ export interface FileRouteTypes {
     | '/pages'
     | '/settings'
     | '/trends'
+    | '/api/public/hooks/publish-scheduled'
     | '/api/public/meta/webhook'
     | '/api/public/meta/oauth/callback'
     | '/api/public/meta/oauth/start'
@@ -198,6 +210,7 @@ export interface FileRouteTypes {
     | '/_authenticated/pages'
     | '/_authenticated/settings'
     | '/_authenticated/trends'
+    | '/api/public/hooks/publish-scheduled'
     | '/api/public/meta/webhook'
     | '/api/public/meta/oauth/callback'
     | '/api/public/meta/oauth/start'
@@ -207,6 +220,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ApiPublicHooksPublishScheduledRoute: typeof ApiPublicHooksPublishScheduledRoute
   ApiPublicMetaWebhookRoute: typeof ApiPublicMetaWebhookRoute
   ApiPublicMetaOauthCallbackRoute: typeof ApiPublicMetaOauthCallbackRoute
   ApiPublicMetaOauthStartRoute: typeof ApiPublicMetaOauthStartRoute
@@ -305,6 +319,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMetaWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/publish-scheduled': {
+      id: '/api/public/hooks/publish-scheduled'
+      path: '/api/public/hooks/publish-scheduled'
+      fullPath: '/api/public/hooks/publish-scheduled'
+      preLoaderRoute: typeof ApiPublicHooksPublishScheduledRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/meta/oauth/start': {
       id: '/api/public/meta/oauth/start'
       path: '/api/public/meta/oauth/start'
@@ -354,6 +375,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   AuthRoute: AuthRoute,
+  ApiPublicHooksPublishScheduledRoute: ApiPublicHooksPublishScheduledRoute,
   ApiPublicMetaWebhookRoute: ApiPublicMetaWebhookRoute,
   ApiPublicMetaOauthCallbackRoute: ApiPublicMetaOauthCallbackRoute,
   ApiPublicMetaOauthStartRoute: ApiPublicMetaOauthStartRoute,
