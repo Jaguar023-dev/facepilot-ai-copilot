@@ -195,8 +195,8 @@ export const scanBrandVoice = createServerFn({ method: "POST" })
       page_id: page.id,
       tone: (parsed.tone as string) ?? null,
       top_themes: (parsed.top_themes as string[]) ?? null,
-      audience_profile: (parsed.audience_profile as object) ?? {},
-      brand_voice: (parsed.brand_voice as object) ?? {},
+      audience_profile: (parsed.audience_profile ?? {}) as never,
+      brand_voice: (parsed.brand_voice ?? {}) as never,
       last_scanned_at: new Date().toISOString(),
       scan_status: "complete",
     };

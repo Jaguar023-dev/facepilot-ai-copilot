@@ -21,6 +21,9 @@ import { Route as AuthenticatedContentRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedAuditRouteImport } from './routes/_authenticated/audit'
 import { Route as AuthenticatedApprovalsRouteImport } from './routes/_authenticated/approvals'
 import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authenticated/analytics'
+import { Route as ApiPublicMetaWebhookRouteImport } from './routes/api.public.meta.webhook'
+import { Route as ApiPublicMetaOauthStartRouteImport } from './routes/api.public.meta.oauth.start'
+import { Route as ApiPublicMetaOauthCallbackRouteImport } from './routes/api.public.meta.oauth.callback'
 
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
@@ -81,6 +84,22 @@ const AuthenticatedAnalyticsRoute = AuthenticatedAnalyticsRouteImport.update({
   path: '/analytics',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const ApiPublicMetaWebhookRoute = ApiPublicMetaWebhookRouteImport.update({
+  id: '/api/public/meta/webhook',
+  path: '/api/public/meta/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMetaOauthStartRoute = ApiPublicMetaOauthStartRouteImport.update({
+  id: '/api/public/meta/oauth/start',
+  path: '/api/public/meta/oauth/start',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMetaOauthCallbackRoute =
+  ApiPublicMetaOauthCallbackRouteImport.update({
+    id: '/api/public/meta/oauth/callback',
+    path: '/api/public/meta/oauth/callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -94,6 +113,9 @@ export interface FileRoutesByFullPath {
   '/pages': typeof AuthenticatedPagesRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/trends': typeof AuthenticatedTrendsRoute
+  '/api/public/meta/webhook': typeof ApiPublicMetaWebhookRoute
+  '/api/public/meta/oauth/callback': typeof ApiPublicMetaOauthCallbackRoute
+  '/api/public/meta/oauth/start': typeof ApiPublicMetaOauthStartRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -107,6 +129,9 @@ export interface FileRoutesByTo {
   '/pages': typeof AuthenticatedPagesRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/trends': typeof AuthenticatedTrendsRoute
+  '/api/public/meta/webhook': typeof ApiPublicMetaWebhookRoute
+  '/api/public/meta/oauth/callback': typeof ApiPublicMetaOauthCallbackRoute
+  '/api/public/meta/oauth/start': typeof ApiPublicMetaOauthStartRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -122,6 +147,9 @@ export interface FileRoutesById {
   '/_authenticated/pages': typeof AuthenticatedPagesRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/trends': typeof AuthenticatedTrendsRoute
+  '/api/public/meta/webhook': typeof ApiPublicMetaWebhookRoute
+  '/api/public/meta/oauth/callback': typeof ApiPublicMetaOauthCallbackRoute
+  '/api/public/meta/oauth/start': typeof ApiPublicMetaOauthStartRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -137,6 +165,9 @@ export interface FileRouteTypes {
     | '/pages'
     | '/settings'
     | '/trends'
+    | '/api/public/meta/webhook'
+    | '/api/public/meta/oauth/callback'
+    | '/api/public/meta/oauth/start'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -150,6 +181,9 @@ export interface FileRouteTypes {
     | '/pages'
     | '/settings'
     | '/trends'
+    | '/api/public/meta/webhook'
+    | '/api/public/meta/oauth/callback'
+    | '/api/public/meta/oauth/start'
   id:
     | '__root__'
     | '/'
@@ -164,12 +198,18 @@ export interface FileRouteTypes {
     | '/_authenticated/pages'
     | '/_authenticated/settings'
     | '/_authenticated/trends'
+    | '/api/public/meta/webhook'
+    | '/api/public/meta/oauth/callback'
+    | '/api/public/meta/oauth/start'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ApiPublicMetaWebhookRoute: typeof ApiPublicMetaWebhookRoute
+  ApiPublicMetaOauthCallbackRoute: typeof ApiPublicMetaOauthCallbackRoute
+  ApiPublicMetaOauthStartRoute: typeof ApiPublicMetaOauthStartRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -258,6 +298,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAnalyticsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/api/public/meta/webhook': {
+      id: '/api/public/meta/webhook'
+      path: '/api/public/meta/webhook'
+      fullPath: '/api/public/meta/webhook'
+      preLoaderRoute: typeof ApiPublicMetaWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/meta/oauth/start': {
+      id: '/api/public/meta/oauth/start'
+      path: '/api/public/meta/oauth/start'
+      fullPath: '/api/public/meta/oauth/start'
+      preLoaderRoute: typeof ApiPublicMetaOauthStartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/meta/oauth/callback': {
+      id: '/api/public/meta/oauth/callback'
+      path: '/api/public/meta/oauth/callback'
+      fullPath: '/api/public/meta/oauth/callback'
+      preLoaderRoute: typeof ApiPublicMetaOauthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -293,6 +354,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   AuthRoute: AuthRoute,
+  ApiPublicMetaWebhookRoute: ApiPublicMetaWebhookRoute,
+  ApiPublicMetaOauthCallbackRoute: ApiPublicMetaOauthCallbackRoute,
+  ApiPublicMetaOauthStartRoute: ApiPublicMetaOauthStartRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
