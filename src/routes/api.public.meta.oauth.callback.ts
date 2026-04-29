@@ -33,6 +33,10 @@ export const Route = createFileRoute("/api/public/meta/oauth/callback")({
 
         const creds = await getMetaCredsForWorkspace(workspaceId);
         if (!creds) return new Response("Meta credentials missing", { status: 400 });
+        // Ensure redirect_uri matches the one used at /start (required by Meta).
+        if (!creds.meta_redirect_uri) {
+          creds.meta_redirect_uri = `${url.origin}/api/public/meta/oauth/callback`;
+        }
 
         try {
           const short = await exchangeCodeForToken(creds, code);
