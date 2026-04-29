@@ -57,6 +57,7 @@ function PagesPage() {
     const { data: ws } = await supabase
       .from("workspaces")
       .select("id")
+      .eq("owner_id", u.user?.id ?? "")
       .order("created_at", { ascending: true })
       .limit(1)
       .maybeSingle();
