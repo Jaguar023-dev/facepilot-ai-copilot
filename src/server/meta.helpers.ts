@@ -13,6 +13,18 @@ export interface MetaCreds {
   meta_graph_version: string;
 }
 
+// Normalize a Graph API version to Meta's expected lowercase form, e.g. "V21" -> "v21.0".
+function normalizeGraphVersion(v: string | null | undefined): string {
+  if (!v) return "v21.0";
+  let s = v.trim().toLowerCase();
+  if (!s.startsWith("v")) s = `v${s}`;
+  // Strip any leading "v" repeats and ensure a dot version like v21.0
+  s = s.replace(/^v+/, "v");
+  if (!/^v\d+(\.\d+)?$/.test(s)) return "v21.0";
+  if (!s.includes(".")) s = `${s}.0`;
+  return s;
+}
+
 function envCreds(workspaceId: string, redirectUri: string | null = null): MetaCreds | null {
   const id = process.env.META_APP_ID;
   const secret = process.env.META_APP_SECRET;
@@ -23,7 +35,7 @@ function envCreds(workspaceId: string, redirectUri: string | null = null): MetaC
     meta_app_secret: secret,
     meta_webhook_verify_token: process.env.META_WEBHOOK_VERIFY_TOKEN ?? null,
     meta_redirect_uri: redirectUri,
-    meta_graph_version: process.env.META_GRAPH_VERSION ?? "v21.0",
+    meta_graph_version: normalizeGraphVersion(process.env.META_GRAPH_VERSION),
   };
 }
 
@@ -43,7 +55,7 @@ export async function getMetaCredsForWorkspace(workspaceId: string): Promise<Met
       meta_app_secret: data.meta_app_secret,
       meta_webhook_verify_token: data.meta_webhook_verify_token ?? process.env.META_WEBHOOK_VERIFY_TOKEN ?? null,
       meta_redirect_uri: data.meta_redirect_uri,
-      meta_graph_version: data.meta_graph_version ?? process.env.META_GRAPH_VERSION ?? "v21.0",
+      meta_graph_version: normalizeGraphVersion(data.meta_graph_version ?? process.env.META_GRAPH_VERSION),
     };
   }
 
@@ -69,7 +81,7 @@ export async function findCredsByVerifyToken(token: string): Promise<MetaCreds |
     meta_app_secret: data.meta_app_secret,
     meta_webhook_verify_token: data.meta_webhook_verify_token,
     meta_redirect_uri: data.meta_redirect_uri,
-    meta_graph_version: data.meta_graph_version ?? "v21.0",
+    meta_graph_version: normalizeGraphVersion(data.meta_graph_version),
   };
 }
 
