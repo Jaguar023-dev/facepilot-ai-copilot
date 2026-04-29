@@ -81,7 +81,7 @@ export async function findCredsByVerifyToken(token: string): Promise<MetaCreds |
     meta_app_secret: data.meta_app_secret,
     meta_webhook_verify_token: data.meta_webhook_verify_token,
     meta_redirect_uri: data.meta_redirect_uri,
-    meta_graph_version: data.meta_graph_version ?? "v21.0",
+    meta_graph_version: normalizeGraphVersion(data.meta_graph_version),
   };
 }
 
