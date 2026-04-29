@@ -38,16 +38,35 @@ export function MetaIntegrationCard() {
 
   async function load() {
     setLoading(true);
-    const { data: ws } = await supabase
+    const { data: auth } = await supabase.auth.getUser();
+    if (!auth.user) {
+      setLoading(false);
+      return;
+    }
+    let { data: ws } = await supabase
       .from("workspaces")
       .select("id")
+      .eq("owner_id", auth.user.id)
       .order("created_at", { ascending: true })
       .limit(1)
       .maybeSingle();
 
+    // Auto-create a workspace if the user somehow doesn't have one yet.
     if (!ws) {
-      setLoading(false);
-      return;
+      const { data: created, error: createErr } = await supabase
+        .from("workspaces")
+        .insert({
+          name: `${auth.user.email?.split("@")[0] ?? "My"}'s Workspace`,
+          owner_id: auth.user.id,
+        })
+        .select("id")
+        .single();
+      if (createErr) {
+        toast.error(`Could not create workspace: ${createErr.message}`);
+        setLoading(false);
+        return;
+      }
+      ws = created;
     }
     setWorkspaceId(ws.id);
 
