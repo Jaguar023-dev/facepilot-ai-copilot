@@ -9,6 +9,14 @@ import {
   fetchRecentPagePosts,
 } from "./meta.helpers";
 
+// Lightweight check for the Settings UI: confirms server-side env credentials exist.
+export const checkMetaConfig = createServerFn({ method: "GET" }).handler(async () => {
+  return {
+    configured: !!(process.env.META_APP_ID && process.env.META_APP_SECRET),
+    hasVerifyToken: !!process.env.META_WEBHOOK_VERIFY_TOKEN,
+  };
+});
+
 // Resolve the user's primary workspace + active FB connection. Auto-creates a workspace if missing.
 async function getContext(userId: string) {
   let { data: ws } = await supabaseAdmin
