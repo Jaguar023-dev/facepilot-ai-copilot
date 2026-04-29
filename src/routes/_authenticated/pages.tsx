@@ -36,8 +36,6 @@ function PagesPage() {
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [scanningId, setScanningId] = useState<string | null>(null);
-  const [hasCreds, setHasCreds] = useState(false);
-  const [workspaceId, setWorkspaceId] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -53,25 +51,6 @@ function PagesPage() {
     setLoading(true);
     const { data: u } = await supabase.auth.getUser();
     setUserId(u.user?.id ?? null);
-
-    const { data: ws } = await supabase
-      .from("workspaces")
-      .select("id")
-      .eq("owner_id", u.user?.id ?? "")
-      .order("created_at", { ascending: true })
-      .limit(1)
-      .maybeSingle();
-    setWorkspaceId(ws?.id ?? null);
-
-    if (ws) {
-      const { data: cred } = await supabase
-        .from("integration_credentials")
-        .select("meta_app_id, meta_app_secret")
-        .eq("workspace_id", ws.id)
-        .eq("provider", "meta")
-        .maybeSingle();
-      setHasCreds(!!(cred?.meta_app_id && cred?.meta_app_secret));
-    }
 
     const { data } = await supabase
       .from("pages")
@@ -90,17 +69,11 @@ function PagesPage() {
   }
 
   function connectFacebook() {
-    if (!hasCreds) {
-      toast.error("Add your Meta App ID and Secret in Settings first.");
-      router.navigate({ to: "/settings" });
+    if (!userId) {
+      toast.error("Not signed in");
       return;
     }
-    if (!workspaceId || !userId) {
-      toast.error("Workspace not ready");
-      return;
-    }
-    const u = `/api/public/meta/oauth/start?user_id=${userId}&workspace_id=${workspaceId}`;
-    window.location.href = u;
+    window.location.href = `/api/public/meta/oauth/start?user_id=${userId}`;
   }
 
   async function sync() {
