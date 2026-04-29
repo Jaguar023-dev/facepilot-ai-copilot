@@ -29,7 +29,7 @@ interface PageRow {
 }
 
 function PagesPage() {
-  const router = useRouter();
+  
   const search = Route.useSearch();
   const [pages, setPages] = useState<PageRow[]>([]);
   const [loading, setLoading] = useState(true);
