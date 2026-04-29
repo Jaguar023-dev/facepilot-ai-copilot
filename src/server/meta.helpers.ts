@@ -1,4 +1,7 @@
 // Server-only Meta Graph API helpers.
+// Credentials are sourced primarily from environment variables (META_APP_ID,
+// META_APP_SECRET, META_WEBHOOK_VERIFY_TOKEN, META_GRAPH_VERSION). A workspace
+// row in `integration_credentials` may override these for multi-tenant setups.
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 export interface MetaCreds {
@@ -10,26 +13,49 @@ export interface MetaCreds {
   meta_graph_version: string;
 }
 
+function envCreds(workspaceId: string, redirectUri: string | null = null): MetaCreds | null {
+  const id = process.env.META_APP_ID;
+  const secret = process.env.META_APP_SECRET;
+  if (!id || !secret) return null;
+  return {
+    workspace_id: workspaceId,
+    meta_app_id: id,
+    meta_app_secret: secret,
+    meta_webhook_verify_token: process.env.META_WEBHOOK_VERIFY_TOKEN ?? null,
+    meta_redirect_uri: redirectUri,
+    meta_graph_version: process.env.META_GRAPH_VERSION ?? "v21.0",
+  };
+}
+
 export async function getMetaCredsForWorkspace(workspaceId: string): Promise<MetaCreds | null> {
+  // Per-workspace DB override (optional).
   const { data } = await supabaseAdmin
     .from("integration_credentials")
     .select("*")
     .eq("workspace_id", workspaceId)
     .eq("provider", "meta")
     .maybeSingle();
-  if (!data?.meta_app_id || !data.meta_app_secret) return null;
-  return {
-    workspace_id: workspaceId,
-    meta_app_id: data.meta_app_id,
-    meta_app_secret: data.meta_app_secret,
-    meta_webhook_verify_token: data.meta_webhook_verify_token,
-    meta_redirect_uri: data.meta_redirect_uri,
-    meta_graph_version: data.meta_graph_version ?? "v21.0",
-  };
+
+  if (data?.meta_app_id && data.meta_app_secret) {
+    return {
+      workspace_id: workspaceId,
+      meta_app_id: data.meta_app_id,
+      meta_app_secret: data.meta_app_secret,
+      meta_webhook_verify_token: data.meta_webhook_verify_token ?? process.env.META_WEBHOOK_VERIFY_TOKEN ?? null,
+      meta_redirect_uri: data.meta_redirect_uri,
+      meta_graph_version: data.meta_graph_version ?? process.env.META_GRAPH_VERSION ?? "v21.0",
+    };
+  }
+
+  // Fallback to platform-wide env credentials.
+  return envCreds(workspaceId, data?.meta_redirect_uri ?? null);
 }
 
-// Find any workspace with Meta creds matching a verify token (used by webhook GET).
+// Find creds matching a webhook verify token. Checks env first, then DB rows.
 export async function findCredsByVerifyToken(token: string): Promise<MetaCreds | null> {
+  if (token && process.env.META_WEBHOOK_VERIFY_TOKEN === token) {
+    return envCreds("", null);
+  }
   const { data } = await supabaseAdmin
     .from("integration_credentials")
     .select("*")
@@ -45,6 +71,20 @@ export async function findCredsByVerifyToken(token: string): Promise<MetaCreds |
     meta_redirect_uri: data.meta_redirect_uri,
     meta_graph_version: data.meta_graph_version ?? "v21.0",
   };
+}
+
+// Return every app secret that could have signed a webhook (env + all DB rows).
+export async function getAllMetaAppSecrets(): Promise<string[]> {
+  const out: string[] = [];
+  if (process.env.META_APP_SECRET) out.push(process.env.META_APP_SECRET);
+  const { data } = await supabaseAdmin
+    .from("integration_credentials")
+    .select("meta_app_secret")
+    .eq("provider", "meta");
+  for (const row of data ?? []) {
+    if (row.meta_app_secret && !out.includes(row.meta_app_secret)) out.push(row.meta_app_secret);
+  }
+  return out;
 }
 
 export const META_SCOPES = [

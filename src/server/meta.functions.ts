@@ -9,16 +9,32 @@ import {
   fetchRecentPagePosts,
 } from "./meta.helpers";
 
-// Resolve the user's primary workspace + active FB connection.
+// Lightweight check for the Settings UI: confirms server-side env credentials exist.
+export const checkMetaConfig = createServerFn({ method: "GET" }).handler(async () => {
+  return {
+    configured: !!(process.env.META_APP_ID && process.env.META_APP_SECRET),
+    hasVerifyToken: !!process.env.META_WEBHOOK_VERIFY_TOKEN,
+  };
+});
+
+// Resolve the user's primary workspace + active FB connection. Auto-creates a workspace if missing.
 async function getContext(userId: string) {
-  const { data: ws } = await supabaseAdmin
+  let { data: ws } = await supabaseAdmin
     .from("workspaces")
     .select("id")
     .eq("owner_id", userId)
     .order("created_at", { ascending: true })
     .limit(1)
     .maybeSingle();
-  if (!ws) throw new Error("No workspace found");
+  if (!ws) {
+    const { data: created, error } = await supabaseAdmin
+      .from("workspaces")
+      .insert({ name: "My Workspace", owner_id: userId })
+      .select("id")
+      .single();
+    if (error || !created) throw new Error(`Could not create workspace: ${error?.message ?? "unknown"}`);
+    ws = created;
+  }
   const { data: conn } = await supabaseAdmin
     .from("facebook_connections")
     .select("*")

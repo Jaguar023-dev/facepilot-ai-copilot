@@ -35,20 +35,12 @@ function OnboardingPage() {
 
   async function load() {
     setLoading(true);
-    const { data: ws } = await supabase
-      .from("workspaces")
-      .select("id")
-      .order("created_at", { ascending: true })
-      .limit(1)
-      .maybeSingle();
-    if (ws) {
-      const { data: cred } = await supabase
-        .from("integration_credentials")
-        .select("meta_app_id, meta_app_secret")
-        .eq("workspace_id", ws.id)
-        .eq("provider", "meta")
-        .maybeSingle();
-      setHasCreds(!!(cred?.meta_app_id && cred?.meta_app_secret));
+    try {
+      const { checkMetaConfig } = await import("@/server/meta.functions");
+      const r = await checkMetaConfig();
+      setHasCreds(r.configured);
+    } catch {
+      setHasCreds(false);
     }
     const { count: pageCount } = await supabase.from("pages").select("*", { count: "exact", head: true });
     setHasPages((pageCount ?? 0) > 0);

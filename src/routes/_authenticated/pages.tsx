@@ -1,13 +1,12 @@
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { PageContainer, PageHeader } from "@/components/dashboard/PageHeader";
 import { EmptyState } from "@/components/dashboard/StatCard";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { Facebook, RefreshCw, Sparkles, Loader2, Settings } from "lucide-react";
+import { Facebook, RefreshCw, Sparkles, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { Link } from "@tanstack/react-router";
 import { syncFacebookPages, scanBrandVoice } from "@/server/meta.functions";
 
 export const Route = createFileRoute("/_authenticated/pages")({
@@ -30,14 +29,12 @@ interface PageRow {
 }
 
 function PagesPage() {
-  const router = useRouter();
+  
   const search = Route.useSearch();
   const [pages, setPages] = useState<PageRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [scanningId, setScanningId] = useState<string | null>(null);
-  const [hasCreds, setHasCreds] = useState(false);
-  const [workspaceId, setWorkspaceId] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -53,25 +50,6 @@ function PagesPage() {
     setLoading(true);
     const { data: u } = await supabase.auth.getUser();
     setUserId(u.user?.id ?? null);
-
-    const { data: ws } = await supabase
-      .from("workspaces")
-      .select("id")
-      .eq("owner_id", u.user?.id ?? "")
-      .order("created_at", { ascending: true })
-      .limit(1)
-      .maybeSingle();
-    setWorkspaceId(ws?.id ?? null);
-
-    if (ws) {
-      const { data: cred } = await supabase
-        .from("integration_credentials")
-        .select("meta_app_id, meta_app_secret")
-        .eq("workspace_id", ws.id)
-        .eq("provider", "meta")
-        .maybeSingle();
-      setHasCreds(!!(cred?.meta_app_id && cred?.meta_app_secret));
-    }
 
     const { data } = await supabase
       .from("pages")
@@ -90,17 +68,11 @@ function PagesPage() {
   }
 
   function connectFacebook() {
-    if (!hasCreds) {
-      toast.error("Add your Meta App ID and Secret in Settings first.");
-      router.navigate({ to: "/settings" });
+    if (!userId) {
+      toast.error("Not signed in");
       return;
     }
-    if (!workspaceId || !userId) {
-      toast.error("Workspace not ready");
-      return;
-    }
-    const u = `/api/public/meta/oauth/start?user_id=${userId}&workspace_id=${workspaceId}`;
-    window.location.href = u;
+    window.location.href = `/api/public/meta/oauth/start?user_id=${userId}`;
   }
 
   async function sync() {
@@ -148,21 +120,6 @@ function PagesPage() {
         }
       />
 
-      {!hasCreds && (
-        <div className="glass rounded-2xl p-5 mb-6 flex items-start justify-between gap-4 border border-primary/20">
-          <div className="text-sm">
-            <div className="font-display font-semibold mb-1">Meta credentials required</div>
-            <div className="text-muted-foreground">
-              Add your Meta App ID and Secret in Settings to enable the Connect Facebook flow.
-            </div>
-          </div>
-          <Link to="/settings">
-            <Button variant="outline" size="sm">
-              <Settings className="h-4 w-4 mr-2" /> Open Settings
-            </Button>
-          </Link>
-        </div>
-      )}
 
       {loading ? (
         <div className="text-sm text-muted-foreground">Loading…</div>
