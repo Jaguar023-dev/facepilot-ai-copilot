@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { getMetaCredsForWorkspace, META_SCOPES, graphUrl } from "@/server/meta.helpers";
+import { getMetaCredsForWorkspace, META_SCOPES } from "@/server/meta.helpers";
 
 export const Route = createFileRoute("/api/public/meta/oauth/start")({
   server: {
@@ -8,26 +8,49 @@ export const Route = createFileRoute("/api/public/meta/oauth/start")({
       GET: async ({ request }) => {
         const url = new URL(request.url);
         const userId = url.searchParams.get("user_id");
-        const workspaceId = url.searchParams.get("workspace_id");
+        let workspaceId = url.searchParams.get("workspace_id");
 
-        if (!userId || !workspaceId) {
-          return new Response("Missing user_id or workspace_id", { status: 400 });
+        if (!userId) {
+          return new Response("Missing user_id", { status: 400 });
         }
 
-        // Verify the workspace belongs to the user (defense in depth).
-        const { data: ws } = await supabaseAdmin
-          .from("workspaces")
-          .select("id, owner_id")
-          .eq("id", workspaceId)
-          .maybeSingle();
-        if (!ws || ws.owner_id !== userId) {
-          return new Response("Forbidden", { status: 403 });
+        // Resolve / auto-provision workspace owned by this user.
+        if (!workspaceId) {
+          const { data: ws } = await supabaseAdmin
+            .from("workspaces")
+            .select("id")
+            .eq("owner_id", userId)
+            .order("created_at", { ascending: true })
+            .limit(1)
+            .maybeSingle();
+          if (ws) {
+            workspaceId = ws.id;
+          } else {
+            const { data: created, error: ce } = await supabaseAdmin
+              .from("workspaces")
+              .insert({ name: "My Workspace", owner_id: userId })
+              .select("id")
+              .single();
+            if (ce || !created) {
+              return new Response(`Could not create workspace: ${ce?.message ?? "unknown"}`, { status: 500 });
+            }
+            workspaceId = created.id;
+          }
+        } else {
+          const { data: ws } = await supabaseAdmin
+            .from("workspaces")
+            .select("id, owner_id")
+            .eq("id", workspaceId)
+            .maybeSingle();
+          if (!ws || ws.owner_id !== userId) {
+            return new Response("Forbidden", { status: 403 });
+          }
         }
 
         const creds = await getMetaCredsForWorkspace(workspaceId);
         if (!creds) {
           return new Response(
-            "Meta credentials not configured. Go to Settings → Meta Integration.",
+            "Meta credentials not configured. Set META_APP_ID and META_APP_SECRET in project secrets.",
             { status: 400 },
           );
         }
@@ -41,9 +64,6 @@ export const Route = createFileRoute("/api/public/meta/oauth/start")({
         dialog.searchParams.set("scope", META_SCOPES.join(","));
         dialog.searchParams.set("state", state);
         dialog.searchParams.set("response_type", "code");
-
-        // Touch graphUrl so unused-import warnings stay quiet (helper kept for future use).
-        void graphUrl;
 
         return Response.redirect(dialog.toString(), 302);
       },
