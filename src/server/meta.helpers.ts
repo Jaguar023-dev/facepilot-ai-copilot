@@ -55,7 +55,7 @@ export async function getMetaCredsForWorkspace(workspaceId: string): Promise<Met
       meta_app_secret: data.meta_app_secret,
       meta_webhook_verify_token: data.meta_webhook_verify_token ?? process.env.META_WEBHOOK_VERIFY_TOKEN ?? null,
       meta_redirect_uri: data.meta_redirect_uri,
-      meta_graph_version: data.meta_graph_version ?? process.env.META_GRAPH_VERSION ?? "v21.0",
+      meta_graph_version: normalizeGraphVersion(data.meta_graph_version ?? process.env.META_GRAPH_VERSION),
     };
   }
 
