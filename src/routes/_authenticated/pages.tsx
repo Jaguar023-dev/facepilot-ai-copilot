@@ -121,21 +121,6 @@ function PagesPage() {
         }
       />
 
-      {!hasCreds && (
-        <div className="glass rounded-2xl p-5 mb-6 flex items-start justify-between gap-4 border border-primary/20">
-          <div className="text-sm">
-            <div className="font-display font-semibold mb-1">Meta credentials required</div>
-            <div className="text-muted-foreground">
-              Add your Meta App ID and Secret in Settings to enable the Connect Facebook flow.
-            </div>
-          </div>
-          <Link to="/settings">
-            <Button variant="outline" size="sm">
-              <Settings className="h-4 w-4 mr-2" /> Open Settings
-            </Button>
-          </Link>
-        </div>
-      )}
 
       {loading ? (
         <div className="text-sm text-muted-foreground">Loading…</div>
