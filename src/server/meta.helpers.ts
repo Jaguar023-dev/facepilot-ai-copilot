@@ -102,7 +102,7 @@ export async function getAllMetaAppSecrets(): Promise<string[]> {
 // Minimal scopes requested at initial login. Page-level permissions
 // (pages_show_list, pages_read_engagement, pages_manage_posts, etc.) are
 // requested later via re-authorization once the user explicitly connects a Page.
-export const META_LOGIN_SCOPES = ["public_profile"];
+export const META_LOGIN_SCOPES = ["public_profile", "email"];
 
 // Page management scopes — requested on-demand after initial login.
 export const META_PAGE_SCOPES = [
