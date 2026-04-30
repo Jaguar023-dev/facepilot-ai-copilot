@@ -145,7 +145,7 @@ export async function exchangeForLongLivedToken(creds: MetaCreds, shortToken: st
 
 export async function fetchMe(creds: MetaCreds, accessToken: string) {
   const url = new URL(graphUrl(creds.meta_graph_version, "/me"));
-  url.searchParams.set("fields", "id,name,email");
+  url.searchParams.set("fields", "id,name");
   url.searchParams.set("access_token", accessToken);
   const res = await fetch(url.toString());
   if (!res.ok) throw new Error(`/me failed: ${res.status}`);
