@@ -99,19 +99,23 @@ export async function getAllMetaAppSecrets(): Promise<string[]> {
   return out;
 }
 
-// Minimal scopes requested at initial login. Page-level permissions
-// (pages_show_list, pages_read_engagement, pages_manage_posts, etc.) are
-// requested later via re-authorization once the user explicitly connects a Page.
-// Only public_profile is granted by default to all Meta apps without review.
-// `email` and Page-related scopes require app review and are intentionally
-// omitted from the initial login request.
-export const META_LOGIN_SCOPES = ["public_profile"];
+// Minimal scopes requested at initial login — only user-identity permissions
+// that Meta grants without per-Page consent.
+export const META_LOGIN_SCOPES = ["public_profile", "email"];
 
-// Page management scopes — requested on-demand after initial login.
+// Page / Business management scopes — requested on-demand after initial login,
+// when the user explicitly chooses to connect a Page. Only includes scopes
+// that have been submitted for App Review on this Meta app.
 export const META_PAGE_SCOPES = [
   "pages_show_list",
   "pages_read_engagement",
-  "pages_manage_posts",
+  "pages_manage_metadata",
+  "pages_manage_ads",
+  "pages_messaging",
+  "publish_video",
+  "business_management",
+  "leads_retrieval",
+  "threads_basic",
 ];
 
 // Backwards-compat export (used by oauth/start route).
