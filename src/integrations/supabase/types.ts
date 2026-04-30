@@ -167,6 +167,54 @@ export type Database = {
           },
         ]
       }
+      autopilot_configs: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          id: string
+          interval_minutes: number
+          language: string
+          last_error: string | null
+          last_run_at: string | null
+          next_run_at: string
+          page_id: string
+          tone: string
+          topic: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          interval_minutes?: number
+          language?: string
+          last_error?: string | null
+          last_run_at?: string | null
+          next_run_at?: string
+          page_id: string
+          tone?: string
+          topic: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          interval_minutes?: number
+          language?: string
+          last_error?: string | null
+          last_run_at?: string | null
+          next_run_at?: string
+          page_id?: string
+          tone?: string
+          topic?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       comments: {
         Row: {
           ai_confidence: number | null
