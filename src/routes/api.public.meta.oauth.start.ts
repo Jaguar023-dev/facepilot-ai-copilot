@@ -1,6 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { getMetaCredsForWorkspace, META_SCOPES } from "@/server/meta.helpers";
+import {
+  getMetaCredsForWorkspace,
+  META_LOGIN_SCOPES,
+  META_PAGE_SCOPES,
+} from "@/server/meta.helpers";
 
 export const Route = createFileRoute("/api/public/meta/oauth/start")({
   server: {
