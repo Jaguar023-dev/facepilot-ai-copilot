@@ -100,15 +100,11 @@ export async function getAllMetaAppSecrets(): Promise<string[]> {
 }
 
 export const META_SCOPES = [
-  "email",
   "public_profile",
+  "email",
   "pages_show_list",
   "pages_read_engagement",
-  "pages_manage_metadata",
   "pages_manage_posts",
-  "pages_manage_engagement",
-  "pages_messaging",
-  "read_insights",
 ];
 
 export function graphUrl(version: string, path: string) {
