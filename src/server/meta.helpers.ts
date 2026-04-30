@@ -99,13 +99,20 @@ export async function getAllMetaAppSecrets(): Promise<string[]> {
   return out;
 }
 
-export const META_SCOPES = [
-  "public_profile",
-  "email",
+// Minimal scopes requested at initial login. Page-level permissions
+// (pages_show_list, pages_read_engagement, pages_manage_posts, etc.) are
+// requested later via re-authorization once the user explicitly connects a Page.
+export const META_LOGIN_SCOPES = ["public_profile"];
+
+// Page management scopes — requested on-demand after initial login.
+export const META_PAGE_SCOPES = [
   "pages_show_list",
   "pages_read_engagement",
   "pages_manage_posts",
 ];
+
+// Backwards-compat export (used by oauth/start route).
+export const META_SCOPES = META_LOGIN_SCOPES;
 
 export function graphUrl(version: string, path: string) {
   return `https://graph.facebook.com/${version}${path.startsWith("/") ? path : `/${path}`}`;
