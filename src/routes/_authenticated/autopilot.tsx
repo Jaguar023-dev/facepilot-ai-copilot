@@ -65,9 +65,19 @@ function AutopilotPage() {
       const { data: pageData } = await supabase.from("pages").select("id, name");
       setPages((pageData ?? []) as PageOpt[]);
       if (pageData && pageData.length > 0 && !pageId) setPageId(pageData[0].id);
-      const r = await listAutopilot();
-      setConfigs(r.configs as Config[]);
+      try {
+        const r = await listAutopilot();
+        setConfigs(r.configs as Config[]);
+      } catch (serverErr) {
+        console.error("listAutopilot failed:", serverErr);
+        setConfigs([]);
+        const msg = serverErr instanceof Error ? serverErr.message : String(serverErr);
+        if (!msg.includes("Unauthorized") && !msg.includes("401")) {
+          toast.error(msg || "Failed to load autopilot configs");
+        }
+      }
     } catch (e) {
+      console.error("refresh failed:", e);
       toast.error(e instanceof Error ? e.message : "Failed to load");
     } finally {
       setLoading(false);
