@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { PageContainer, PageHeader } from "@/components/dashboard/PageHeader";
 import { Button } from "@/components/ui/button";
@@ -15,9 +15,28 @@ import { supabase } from "@/integrations/supabase/client";
 import { listAutopilot, upsertAutopilot, deleteAutopilot } from "@/server/autopilot.functions";
 import { toast } from "sonner";
 
+function AutopilotErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+  const router = useRouter();
+  return (
+    <PageContainer>
+      <div className="flex flex-col items-center justify-center gap-4 py-20">
+        <Plane className="h-12 w-12 text-muted-foreground" />
+        <h2 className="font-display text-xl font-semibold">Failed to load Auto-Pilot</h2>
+        <p className="text-sm text-muted-foreground max-w-md text-center">
+          {error?.message || "An unexpected error occurred. Please try again."}
+        </p>
+        <Button onClick={() => { router.invalidate(); reset(); }} className="bg-gradient-primary text-primary-foreground">
+          Try again
+        </Button>
+      </div>
+    </PageContainer>
+  );
+}
+
 export const Route = createFileRoute("/_authenticated/autopilot")({
   head: () => ({ meta: [{ title: "Auto-Pilot — FACEPILOT AI" }] }),
   component: AutopilotPage,
+  errorComponent: AutopilotErrorComponent,
 });
 
 interface PageOpt { id: string; name: string }
