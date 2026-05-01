@@ -63,8 +63,9 @@ function AutopilotPage() {
     setLoading(true);
     try {
       const { data: pageData } = await supabase.from("pages").select("id, name");
-      setPages((pageData ?? []) as PageOpt[]);
-      if (pageData && pageData.length > 0 && !pageId) setPageId(pageData[0].id);
+      const safePages = Array.isArray(pageData) ? (pageData as PageOpt[]) : [];
+      setPages(safePages);
+      if (safePages.length > 0 && !pageId) setPageId(safePages[0].id);
       try {
         const r = await listAutopilot();
         setConfigs(Array.isArray(r?.configs) ? (r.configs as Config[]) : []);
