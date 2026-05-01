@@ -67,7 +67,7 @@ function AutopilotPage() {
       if (pageData && pageData.length > 0 && !pageId) setPageId(pageData[0].id);
       try {
         const r = await listAutopilot();
-        setConfigs(r.configs as Config[]);
+        setConfigs(Array.isArray(r?.configs) ? (r.configs as Config[]) : []);
       } catch (serverErr) {
         console.error("listAutopilot failed:", serverErr);
         setConfigs([]);
