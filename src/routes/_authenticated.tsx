@@ -136,6 +136,9 @@ function AuthenticatedLayout() {
           <Outlet />
         </main>
       </div>
+
+      {/* AI Assistant */}
+      <AIChatBubble />
     </div>
   );
 }
