@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { callNvidiaAI } from "./nvidia-ai.server";
 
 export const discoverTrends = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -15,10 +16,7 @@ export const discoverTrends = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const userId = context.userId;
-    const LOVABLE_API_KEY = process.env.LOVABLE_API_KEY;
-    if (!LOVABLE_API_KEY) throw new Error("AI gateway not configured");
 
-    // Pull a sample of the user's pages to bias the discovery.
     const { data: pages } = await supabaseAdmin
       .from("pages")
       .select("name, category")
@@ -27,28 +25,21 @@ export const discoverTrends = createServerFn({ method: "POST" })
 
     const ctx = (pages ?? []).map((p) => `- ${p.name}${p.category ? ` (${p.category})` : ""}`).join("\n");
 
-    const aiRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
-        messages: [
-          {
-            role: "system",
-            content:
-              "You are a real-time social trend analyst for Facebook Pages. Output JSON: { trends: [{ topic, description, category, region, language, velocity (0-5, how fast it's growing), relevance_score (0-1) }] }. Pick fresh, safe, brand-friendly topics. Avoid politics, tragedies, or anything that could put a Page at risk.",
-          },
-          {
-            role: "user",
-            content: `Region: ${data.region}\nGenerate ${data.count} trends.\n\nMy Pages:\n${ctx || "(none — use general consumer topics)"}`,
-          },
-        ],
-        response_format: { type: "json_object" },
-      }),
+    const raw = await callNvidiaAI({
+      messages: [
+        {
+          role: "system",
+          content:
+            "You are a real-time social trend analyst for Facebook Pages. Output JSON: { trends: [{ topic, description, category, region, language, velocity (0-5, how fast it's growing), relevance_score (0-1) }] }. Pick fresh, safe, brand-friendly topics. Avoid politics, tragedies, or anything that could put a Page at risk.",
+        },
+        {
+          role: "user",
+          content: `Region: ${data.region}\nGenerate ${data.count} trends.\n\nMy Pages:\n${ctx || "(none — use general consumer topics)"}`,
+        },
+      ],
     });
-    if (!aiRes.ok) throw new Error(`Discover failed (${aiRes.status})`);
-    const json = await aiRes.json();
-    const parsed = JSON.parse(json.choices?.[0]?.message?.content ?? "{}") as {
+
+    const parsed = JSON.parse(raw || "{}") as {
       trends?: Array<{
         topic: string;
         description?: string;
