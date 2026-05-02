@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { getMetaCredsForWorkspace, publishPagePost } from "@/server/meta.helpers";
+import { callNvidiaAI } from "@/server/nvidia-ai.server";
 
 // Cron-triggered: finds autopilot configs whose next_run_at <= now,
-// generates AI content and publishes it to the connected Facebook Page,
+// generates AI content via NVIDIA and publishes it to the connected Facebook Page,
 // then schedules the next run based on interval_minutes.
 export const Route = createFileRoute("/api/public/hooks/autopilot-run")({
   server: {
@@ -22,15 +23,12 @@ export const Route = createFileRoute("/api/public/hooks/autopilot-run")({
           return new Response(JSON.stringify({ error: error.message }), { status: 500 });
         }
 
-        const LOVABLE_API_KEY = process.env.LOVABLE_API_KEY;
         let published = 0;
         let failed = 0;
 
         for (const cfg of due ?? []) {
           const nextRun = new Date(Date.now() + cfg.interval_minutes * 60_000).toISOString();
           try {
-            if (!LOVABLE_API_KEY) throw new Error("AI gateway not configured");
-
             const { data: page } = await supabaseAdmin
               .from("pages")
               .select("*")
@@ -40,32 +38,22 @@ export const Route = createFileRoute("/api/public/hooks/autopilot-run")({
               throw new Error("Page not connected");
             }
 
-            // 1. Generate post content with Lovable AI
-            const aiRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-              method: "POST",
-              headers: {
-                Authorization: `Bearer ${LOVABLE_API_KEY}`,
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({
-                model: "google/gemini-2.5-flash",
-                messages: [
-                  {
-                    role: "system",
-                    content:
-                      "You are FACEPILOT AI auto-pilot. Draft fresh, engaging Facebook Page posts that vary each time. Respond as JSON: { content: string, risk: 'low'|'medium'|'high', reasoning: string }. Keep it safe, on-brand, and policy-compliant.",
-                  },
-                  {
-                    role: "user",
-                    content: `Page: ${page.name}\nTopic / brief: ${cfg.topic}\nTone: ${cfg.tone}\nLanguage: ${cfg.language}\nCurrent time: ${new Date().toISOString()}\n\nGenerate a single fresh post. Avoid repeating exact phrasing of past posts.`,
-                  },
-                ],
-                response_format: { type: "json_object" },
-              }),
+            // 1. Generate post content with NVIDIA AI
+            const raw = await callNvidiaAI({
+              messages: [
+                {
+                  role: "system",
+                  content:
+                    "You are FACEPILOT AI auto-pilot. Draft fresh, engaging Facebook Page posts that vary each time. Respond as JSON: { content: string, risk: 'low'|'medium'|'high', reasoning: string }. Keep it safe, on-brand, and policy-compliant.",
+                },
+                {
+                  role: "user",
+                  content: `Page: ${page.name}\nTopic / brief: ${cfg.topic}\nTone: ${cfg.tone}\nLanguage: ${cfg.language}\nCurrent time: ${new Date().toISOString()}\n\nGenerate a single fresh post. Avoid repeating exact phrasing of past posts.`,
+                },
+              ],
             });
-            if (!aiRes.ok) throw new Error(`AI failed (${aiRes.status})`);
-            const aiJson = await aiRes.json();
-            const parsed = JSON.parse(aiJson.choices?.[0]?.message?.content ?? "{}") as {
+
+            const parsed = JSON.parse(raw || "{}") as {
               content?: string;
               risk?: string;
               reasoning?: string;
