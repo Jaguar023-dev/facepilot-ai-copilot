@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { MessageCircle, X, Send, Loader2, Trash2, Bot } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { sendChatMessage, getChatHistory } from "@/server/chat.functions";
-import { v4 as uuidv4 } from "crypto";
+
 
 interface ChatMsg {
   id: string;
