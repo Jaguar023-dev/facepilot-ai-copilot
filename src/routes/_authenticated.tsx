@@ -14,6 +14,7 @@ import {
 import { Loader2 } from "lucide-react";
 import { NotificationsBell } from "@/components/dashboard/NotificationsBell";
 import { WorkspaceSwitcher } from "@/components/dashboard/WorkspaceSwitcher";
+import { AIChatBubble } from "@/components/AIChatBubble";
 
 export const Route = createFileRoute("/_authenticated")({
   component: AuthenticatedLayout,
@@ -135,6 +136,9 @@ function AuthenticatedLayout() {
           <Outlet />
         </main>
       </div>
+
+      {/* AI Assistant */}
+      <AIChatBubble />
     </div>
   );
 }
