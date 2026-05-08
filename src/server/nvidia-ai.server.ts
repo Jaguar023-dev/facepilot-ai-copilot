@@ -63,25 +63,25 @@ async function requestChatCompletion(
   const timeout = setTimeout(() => controller.abort(), AI_REQUEST_TIMEOUT_MS);
 
   try {
-  const response = await fetch(NVIDIA_API_URL, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(body),
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
       signal: controller.signal,
-  });
+    });
 
-  if (!response.ok) {
-    const text = await response.text();
+    if (!response.ok) {
+      const text = await response.text();
       console.error(`${label} error:`, response.status, text);
-    if (response.status === 429) throw new Error("Rate limit reached. Try again in a moment.");
+      if (response.status === 429) throw new Error("Rate limit reached. Try again in a moment.");
       if (response.status === 401) throw new Error(`${label} API key is invalid.`);
       throw new Error(`${label} request failed (${response.status})`);
-  }
+    }
 
-  const json = await response.json();
+    const json = await response.json();
     const content = json.choices?.[0]?.message?.content;
     if (typeof content !== "string" || !content.trim()) {
       throw new Error(`${label} returned an empty response.`);
