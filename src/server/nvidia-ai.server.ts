@@ -1,6 +1,6 @@
 // Shared NVIDIA AI helper — server-only
 const NVIDIA_API_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
-const DEFAULT_MODEL = "meta/llama-3.3-70b-instruct";
+const DEFAULT_MODEL = "meta/llama-3.1-8b-instruct";
 
 interface NvidiaMessage {
   role: "system" | "user" | "assistant";
