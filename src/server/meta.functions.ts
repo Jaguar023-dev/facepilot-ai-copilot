@@ -9,13 +9,162 @@ import {
   fetchRecentPagePosts,
 } from "./meta.helpers";
 
-// Lightweight check for the Settings UI: confirms server-side env credentials exist.
-export const checkMetaConfig = createServerFn({ method: "GET" }).handler(async () => {
-  return {
-    configured: !!(process.env.META_APP_ID && process.env.META_APP_SECRET),
-    hasVerifyToken: !!process.env.META_WEBHOOK_VERIFY_TOKEN,
-  };
-});
+// Lightweight check for the Settings UI: confirms credentials exist either as
+// env vars or as a per-workspace DB override.
+export const checkMetaConfig = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const userId = context.userId;
+    const { workspaceId } = await getContext(userId);
+    const { data: row } = await supabaseAdmin
+      .from("integration_credentials")
+      .select("meta_app_id, meta_app_secret, meta_webhook_verify_token")
+      .eq("workspace_id", workspaceId)
+      .eq("provider", "meta")
+      .maybeSingle();
+
+    const dbConfigured = !!(row?.meta_app_id && row?.meta_app_secret);
+    const envConfigured = !!(process.env.META_APP_ID && process.env.META_APP_SECRET);
+    return {
+      configured: dbConfigured || envConfigured,
+      hasVerifyToken: !!(row?.meta_webhook_verify_token || process.env.META_WEBHOOK_VERIFY_TOKEN),
+      source: dbConfigured ? ("workspace" as const) : envConfigured ? ("env" as const) : ("none" as const),
+    };
+  });
+
+// Authorization helper: owner of the workspace OR admin role.
+async function assertCanEditCreds(userId: string, workspaceId: string) {
+  const { data: ws } = await supabaseAdmin
+    .from("workspaces")
+    .select("owner_id")
+    .eq("id", workspaceId)
+    .maybeSingle();
+  if (ws?.owner_id === userId) return;
+  const { data: role } = await supabaseAdmin
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", userId)
+    .eq("role", "admin")
+    .maybeSingle();
+  if (role) return;
+  throw new Error("Only the workspace owner or an admin can edit Meta credentials.");
+}
+
+// Return the current per-workspace Meta credentials. Secrets are masked.
+export const getMetaCredentials = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const userId = context.userId;
+    const { workspaceId } = await getContext(userId);
+    await assertCanEditCreds(userId, workspaceId);
+
+    const { data: row } = await supabaseAdmin
+      .from("integration_credentials")
+      .select("meta_app_id, meta_app_secret, meta_webhook_verify_token, meta_redirect_uri, meta_graph_version, updated_at")
+      .eq("workspace_id", workspaceId)
+      .eq("provider", "meta")
+      .maybeSingle();
+
+    const mask = (v: string | null | undefined) =>
+      v ? `${v.slice(0, 2)}••••${v.slice(-2)}` : "";
+
+    return {
+      workspaceId,
+      meta_app_id: row?.meta_app_id ?? "",
+      meta_app_secret_masked: mask(row?.meta_app_secret),
+      has_secret: !!row?.meta_app_secret,
+      meta_webhook_verify_token: row?.meta_webhook_verify_token ?? "",
+      meta_redirect_uri: row?.meta_redirect_uri ?? "",
+      meta_graph_version: row?.meta_graph_version ?? "v21.0",
+      updated_at: row?.updated_at ?? null,
+    };
+  });
+
+// Save / update the per-workspace Meta credentials. Leaving meta_app_secret blank
+// keeps the existing value (useful when the form shows it masked).
+export const saveMetaCredentials = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z
+      .object({
+        meta_app_id: z.string().min(1).max(64),
+        meta_app_secret: z.string().max(128).optional().default(""),
+        meta_webhook_verify_token: z.string().max(128).optional().default(""),
+        meta_redirect_uri: z.string().url().max(512).optional().or(z.literal("")).default(""),
+        meta_graph_version: z.string().regex(/^v\d+(\.\d+)?$/).optional().default("v21.0"),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const userId = context.userId;
+    const { workspaceId } = await getContext(userId);
+    await assertCanEditCreds(userId, workspaceId);
+
+    const { data: existing } = await supabaseAdmin
+      .from("integration_credentials")
+      .select("id, meta_app_secret")
+      .eq("workspace_id", workspaceId)
+      .eq("provider", "meta")
+      .maybeSingle();
+
+    const secretToStore = data.meta_app_secret?.trim()
+      ? data.meta_app_secret.trim()
+      : existing?.meta_app_secret ?? null;
+
+    if (!secretToStore) {
+      throw new Error("App Secret is required the first time you save credentials.");
+    }
+
+    const payload = {
+      workspace_id: workspaceId,
+      provider: "meta",
+      meta_app_id: data.meta_app_id.trim(),
+      meta_app_secret: secretToStore,
+      meta_webhook_verify_token: data.meta_webhook_verify_token?.trim() || null,
+      meta_redirect_uri: data.meta_redirect_uri?.trim() || null,
+      meta_graph_version: data.meta_graph_version || "v21.0",
+      configured_by: userId,
+      updated_at: new Date().toISOString(),
+    };
+
+    if (existing) {
+      const { error } = await supabaseAdmin
+        .from("integration_credentials")
+        .update(payload)
+        .eq("id", existing.id);
+      if (error) throw new Error(error.message);
+    } else {
+      const { error } = await supabaseAdmin
+        .from("integration_credentials")
+        .insert(payload);
+      if (error) throw new Error(error.message);
+    }
+
+    await supabaseAdmin.from("audit_logs").insert({
+      user_id: userId,
+      event_type: "meta_credentials_updated",
+      description: "Updated Meta API credentials for the workspace",
+      metadata: { workspace_id: workspaceId },
+    });
+
+    return { ok: true };
+  });
+
+// Remove the workspace override and fall back to env credentials.
+export const clearMetaCredentials = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const userId = context.userId;
+    const { workspaceId } = await getContext(userId);
+    await assertCanEditCreds(userId, workspaceId);
+    const { error } = await supabaseAdmin
+      .from("integration_credentials")
+      .delete()
+      .eq("workspace_id", workspaceId)
+      .eq("provider", "meta");
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
 
 // Resolve the user's primary workspace + active FB connection. Auto-creates a workspace if missing.
 async function getContext(userId: string) {
