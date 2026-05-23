@@ -71,6 +71,9 @@ function RootShell({ children }: { children: React.ReactNode }) {
 }
 
 function RootComponent() {
+  useEffect(() => {
+    loadFacebookSdk().catch((e) => console.warn("FB SDK failed to load", e));
+  }, []);
   return (
     <>
       <Outlet />
