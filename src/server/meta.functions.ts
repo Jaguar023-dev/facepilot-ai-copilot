@@ -107,8 +107,9 @@ export const saveMetaCredentials = createServerFn({ method: "POST" })
       .eq("provider", "meta")
       .maybeSingle();
 
-    const secretToStore = data.meta_app_secret?.trim()
-      ? data.meta_app_secret.trim()
+    const incomingSecret = (data.meta_app_secret ?? "").trim();
+    const secretToStore = incomingSecret
+      ? incomingSecret
       : existing?.meta_app_secret ?? null;
 
     if (!secretToStore) {
@@ -118,11 +119,11 @@ export const saveMetaCredentials = createServerFn({ method: "POST" })
     const payload = {
       workspace_id: workspaceId,
       provider: "meta",
-      meta_app_id: data.meta_app_id.trim(),
+      meta_app_id: (data.meta_app_id ?? "").trim(),
       meta_app_secret: secretToStore,
-      meta_webhook_verify_token: data.meta_webhook_verify_token?.trim() || null,
-      meta_redirect_uri: data.meta_redirect_uri?.trim() || null,
-      meta_graph_version: data.meta_graph_version || "v21.0",
+      meta_webhook_verify_token: (data.meta_webhook_verify_token ?? "").trim() || null,
+      meta_redirect_uri: (data.meta_redirect_uri ?? "").trim() || null,
+      meta_graph_version: (data.meta_graph_version ?? "").trim() || "v21.0",
       configured_by: userId,
       updated_at: new Date().toISOString(),
     };
