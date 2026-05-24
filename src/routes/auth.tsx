@@ -92,6 +92,22 @@ function AuthPage() {
     toast.success("Account created. Check your email to verify.");
   }
 
+  async function handleFacebook() {
+    setLoading(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        toast.error("Please sign in with email or Google first, then connect Facebook from the dashboard.");
+        setLoading(false);
+        return;
+      }
+      window.location.href = `/api/public/meta/oauth/start?user_id=${session.user.id}&scope=pages`;
+    } catch {
+      setLoading(false);
+      toast.error("Facebook sign-in failed");
+    }
+  }
+
   async function handleGoogle() {
     setLoading(true);
     const result = await lovable.auth.signInWithOAuth("google", {
@@ -141,9 +157,22 @@ function AuthPage() {
             </svg>
             Continue with Google
           </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full h-12 mt-2 text-base font-semibold border-2 hover:border-[#1877F2]/50 hover:bg-[#1877F2]/10 transition-all"
+            onClick={handleFacebook}
+            disabled={loading}
+          >
+            <svg className="h-5 w-5 mr-2" viewBox="0 0 24 24" fill="#1877F2">
+              <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+            </svg>
+            Continue with Facebook
+          </Button>
           <p className="text-[11px] text-muted-foreground text-center mt-2">
             Use the same Google account that manages your Facebook Page
           </p>
+
 
           <div className="relative my-6">
             <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border" /></div>

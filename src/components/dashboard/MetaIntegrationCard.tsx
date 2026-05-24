@@ -61,11 +61,16 @@ export function MetaIntegrationCard() {
   }, []);
 
   const onSave = async () => {
-    if (!appId.trim()) {
+    const safeAppId = (appId ?? "").trim();
+    const safeSecret = (appSecret ?? "").trim();
+    const safeVerify = (verifyToken ?? "").trim();
+    const safeRedirect = (redirectUri ?? "").trim();
+    const safeGraph = (graphVersion ?? "").trim() || "v21.0";
+    if (!safeAppId) {
       toast.error("App ID is required");
       return;
     }
-    if (!hasSecret && !appSecret.trim()) {
+    if (!hasSecret && !safeSecret) {
       toast.error("App Secret is required");
       return;
     }
@@ -73,11 +78,11 @@ export function MetaIntegrationCard() {
     try {
       await saveMetaCredentials({
         data: {
-          meta_app_id: appId.trim(),
-          meta_app_secret: appSecret.trim(),
-          meta_webhook_verify_token: verifyToken.trim(),
-          meta_redirect_uri: redirectUri.trim(),
-          meta_graph_version: graphVersion.trim() || "v21.0",
+          meta_app_id: safeAppId,
+          meta_app_secret: safeSecret,
+          meta_webhook_verify_token: safeVerify,
+          meta_redirect_uri: safeRedirect,
+          meta_graph_version: safeGraph,
         },
       });
       toast.success("Meta credentials updated");
