@@ -92,6 +92,22 @@ function AuthPage() {
     toast.success("Account created. Check your email to verify.");
   }
 
+  async function handleFacebook() {
+    setLoading(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        toast.error("Please sign in with email or Google first, then connect Facebook from the dashboard.");
+        setLoading(false);
+        return;
+      }
+      window.location.href = `/api/public/meta/oauth/start?user_id=${session.user.id}&scope=pages`;
+    } catch {
+      setLoading(false);
+      toast.error("Facebook sign-in failed");
+    }
+  }
+
   async function handleGoogle() {
     setLoading(true);
     const result = await lovable.auth.signInWithOAuth("google", {
