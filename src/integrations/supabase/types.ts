@@ -370,6 +370,98 @@ export type Database = {
           },
         ]
       }
+      fb_groups: {
+        Row: {
+          category: string | null
+          country: string | null
+          created_at: string
+          fb_url: string
+          id: string
+          is_admin: boolean
+          joined: boolean
+          member_count: number | null
+          name: string
+          notes: string | null
+          updated_at: string
+          user_id: string
+          workspace_id: string | null
+        }
+        Insert: {
+          category?: string | null
+          country?: string | null
+          created_at?: string
+          fb_url: string
+          id?: string
+          is_admin?: boolean
+          joined?: boolean
+          member_count?: number | null
+          name: string
+          notes?: string | null
+          updated_at?: string
+          user_id: string
+          workspace_id?: string | null
+        }
+        Update: {
+          category?: string | null
+          country?: string | null
+          created_at?: string
+          fb_url?: string
+          id?: string
+          is_admin?: boolean
+          joined?: boolean
+          member_count?: number | null
+          name?: string
+          notes?: string | null
+          updated_at?: string
+          user_id?: string
+          workspace_id?: string | null
+        }
+        Relationships: []
+      }
+      group_post_drafts: {
+        Row: {
+          content: string
+          created_at: string
+          group_id: string
+          id: string
+          posted_at: string | null
+          scheduled_for: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          group_id: string
+          id?: string
+          posted_at?: string | null
+          scheduled_for?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          group_id?: string
+          id?: string
+          posted_at?: string | null
+          scheduled_for?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_post_drafts_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "fb_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       integration_credentials: {
         Row: {
           configured_by: string | null
