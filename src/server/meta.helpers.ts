@@ -109,13 +109,11 @@ export const META_LOGIN_SCOPES = ["public_profile", "email"];
 export const META_PAGE_SCOPES = [
   "pages_show_list",
   "pages_read_engagement",
+  "pages_manage_posts",
   "pages_manage_metadata",
-  "pages_manage_ads",
+  "pages_manage_engagement",
   "pages_messaging",
-  "publish_video",
   "business_management",
-  "leads_retrieval",
-  "threads_basic",
 ];
 
 // Backwards-compat export (used by oauth/start route).
