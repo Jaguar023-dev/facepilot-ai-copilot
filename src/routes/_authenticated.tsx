@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import {
   LayoutDashboard, FileText, MessageSquare, ShieldCheck, TrendingUp,
-  BarChart3, Scroll, Settings, LogOut, Sparkles, Facebook, CalendarClock, Rocket, Plane, Users,
+  BarChart3, Scroll, Settings, LogOut, Sparkles, Facebook, CalendarClock, Rocket, Plane, Users, AlertTriangle,
 } from "lucide-react";
 import { Loader2 } from "lucide-react";
 import { NotificationsBell } from "@/components/dashboard/NotificationsBell";
@@ -33,6 +33,7 @@ const navItems = [
   { to: "/trends", label: "Trends", icon: TrendingUp },
   { to: "/analytics", label: "Analytics", icon: BarChart3 },
   { to: "/audit", label: "Audit Logs", icon: Scroll },
+  { to: "/errors", label: "Error Logs", icon: AlertTriangle },
   { to: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
