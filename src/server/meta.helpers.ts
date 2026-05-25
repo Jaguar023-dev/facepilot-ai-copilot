@@ -111,8 +111,6 @@ export const META_PAGE_SCOPES = [
   "pages_read_engagement",
   "pages_manage_posts",
   "pages_manage_metadata",
-  "pages_messaging",
-  "business_management",
 ];
 
 // Backwards-compat export (used by oauth/start route).
