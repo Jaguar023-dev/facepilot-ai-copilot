@@ -111,7 +111,6 @@ export const META_PAGE_SCOPES = [
   "pages_read_engagement",
   "pages_manage_posts",
   "pages_manage_metadata",
-  "pages_manage_engagement",
   "pages_messaging",
   "business_management",
 ];
