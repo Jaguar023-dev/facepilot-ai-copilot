@@ -16,15 +16,15 @@ export const logError = createServerFn({ method: "POST" })
   .inputValidator((d: ErrorLogInput) => d)
   .handler(async ({ data, context }) => {
     const { userId } = context;
-    await supabaseAdmin.from("error_logs").insert({
+    await supabaseAdmin.from("error_logs").insert([{
       user_id: userId,
       source: String(data.source ?? "client").slice(0, 200),
       level: data.level ?? "error",
       message: String(data.message ?? "Unknown error").slice(0, 2000),
       stack: data.stack ? String(data.stack).slice(0, 8000) : null,
       url: data.url ?? null,
-      context: data.context ?? {},
-    });
+      context: (data.context ?? {}) as any,
+    }] as any);
     return { ok: true };
   });
 
