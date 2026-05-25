@@ -55,7 +55,6 @@ function ErrorsPage() {
       <PageHeader
         title="Error Logs"
         description="All errors captured across the platform — pages, posting, integrations, client crashes."
-        icon={AlertTriangle}
       />
 
       <div className="flex flex-wrap gap-2 items-center">
