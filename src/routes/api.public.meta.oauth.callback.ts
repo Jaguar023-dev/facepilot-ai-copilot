@@ -7,6 +7,7 @@ import {
   fetchMe,
   fetchManagedPages,
 } from "@/server/meta.helpers";
+import { captureServerError } from "@/server/errors.server";
 
 export const Route = createFileRoute("/api/public/meta/oauth/callback")({
   server: {
@@ -149,6 +150,10 @@ export const Route = createFileRoute("/api/public/meta/oauth/callback")({
         } catch (e) {
           const msg = e instanceof Error ? e.message : "Unknown error";
           console.error("OAuth callback error:", msg);
+          await captureServerError("meta.oauth.callback", e, {
+            userId,
+            context: { workspaceId, stage: "callback", url: url.toString() },
+          });
           return Response.redirect(`${appUrl}?meta_error=${encodeURIComponent(msg)}`, 302);
         }
       },
