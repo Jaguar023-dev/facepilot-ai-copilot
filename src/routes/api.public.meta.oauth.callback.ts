@@ -7,6 +7,7 @@ import {
   fetchMe,
   fetchManagedPages,
 } from "@/server/meta.helpers";
+import { captureServerError } from "@/server/errors.server";
 
 export const Route = createFileRoute("/api/public/meta/oauth/callback")({
   server: {
