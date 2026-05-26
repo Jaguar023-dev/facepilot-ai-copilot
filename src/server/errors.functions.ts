@@ -52,4 +52,4 @@ export const clearMyErrorLogs = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-export { captureServerError } from "./errors.server";
+
