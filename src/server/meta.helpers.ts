@@ -120,6 +120,14 @@ export function graphUrl(version: string, path: string) {
   return `https://graph.facebook.com/${version}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
+async function readErrorBody(res: Response): Promise<string> {
+  try {
+    return (await res.text()).slice(0, 1500);
+  } catch {
+    return "<no body>";
+  }
+}
+
 export async function exchangeCodeForToken(creds: MetaCreds, code: string) {
   const url = new URL(graphUrl(creds.meta_graph_version, "/oauth/access_token"));
   url.searchParams.set("client_id", creds.meta_app_id);
@@ -127,7 +135,7 @@ export async function exchangeCodeForToken(creds: MetaCreds, code: string) {
   url.searchParams.set("redirect_uri", creds.meta_redirect_uri ?? "");
   url.searchParams.set("code", code);
   const res = await fetch(url.toString());
-  if (!res.ok) throw new Error(`Token exchange failed: ${res.status} ${await res.text()}`);
+  if (!res.ok) throw new Error(`Token exchange failed (${res.status}): ${await readErrorBody(res)}`);
   return (await res.json()) as { access_token: string; expires_in?: number; token_type?: string };
 }
 
@@ -138,7 +146,7 @@ export async function exchangeForLongLivedToken(creds: MetaCreds, shortToken: st
   url.searchParams.set("client_secret", creds.meta_app_secret);
   url.searchParams.set("fb_exchange_token", shortToken);
   const res = await fetch(url.toString());
-  if (!res.ok) throw new Error(`Long-lived exchange failed: ${res.status} ${await res.text()}`);
+  if (!res.ok) throw new Error(`Long-lived exchange failed (${res.status}): ${await readErrorBody(res)}`);
   return (await res.json()) as { access_token: string; expires_in?: number };
 }
 
@@ -147,7 +155,7 @@ export async function fetchMe(creds: MetaCreds, accessToken: string) {
   url.searchParams.set("fields", "id,name");
   url.searchParams.set("access_token", accessToken);
   const res = await fetch(url.toString());
-  if (!res.ok) throw new Error(`/me failed: ${res.status}`);
+  if (!res.ok) throw new Error(`/me failed (${res.status}): ${await readErrorBody(res)}`);
   return (await res.json()) as { id: string; name?: string; email?: string };
 }
 
