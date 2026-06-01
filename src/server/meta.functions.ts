@@ -7,7 +7,12 @@ import {
   fetchManagedPages,
   publishPagePost,
   fetchRecentPagePosts,
+  replyToFbComment,
+  setFbCommentHidden,
+  deleteFbComment,
+  sendPageMessage,
 } from "./meta.helpers";
+
 
 // Lightweight check for the Settings UI: confirms credentials exist either as
 // env vars or as a per-workspace DB override.
