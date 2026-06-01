@@ -104,13 +104,19 @@ export async function getAllMetaAppSecrets(): Promise<string[]> {
 export const META_LOGIN_SCOPES = ["public_profile", "email"];
 
 // Page / Business management scopes — requested on-demand after initial login,
-// when the user explicitly chooses to connect a Page. Only includes scopes
-// that have been submitted for App Review on this Meta app.
+// when the user explicitly chooses to connect a Page.
 export const META_PAGE_SCOPES = [
-  "pages_show_list",
-  "pages_read_engagement",
-  "pages_manage_posts",
+  "business_management",
+  "pages_manage_engagement",
   "pages_manage_metadata",
+  "pages_manage_posts",
+  "pages_messaging",
+  "pages_read_engagement",
+  "pages_read_user_content",
+  "pages_show_list",
+  "pages_utility_messaging",
+  "read_audience_network_insights",
+  "read_insights",
 ];
 
 // Backwards-compat export (used by oauth/start route).
