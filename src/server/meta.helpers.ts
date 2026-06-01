@@ -248,3 +248,70 @@ export async function fetchPageInsights(
   const json = (await res.json()) as { data?: PageInsightMetric[] };
   return json.data ?? [];
 }
+
+// Reply to a Facebook comment (creates a child comment on the same post).
+export async function replyToFbComment(
+  creds: MetaCreds,
+  fbCommentId: string,
+  pageToken: string,
+  message: string,
+) {
+  const url = graphUrl(creds.meta_graph_version, `/${fbCommentId}/comments`);
+  const body = new URLSearchParams({ message, access_token: pageToken });
+  const res = await fetch(url, { method: "POST", body });
+  if (!res.ok) throw new Error(`Reply to comment failed: ${res.status} ${await readErrorBody(res)}`);
+  return (await res.json()) as { id: string };
+}
+
+// Hide/unhide a comment on the Page.
+export async function setFbCommentHidden(
+  creds: MetaCreds,
+  fbCommentId: string,
+  pageToken: string,
+  hide: boolean,
+) {
+  const url = graphUrl(creds.meta_graph_version, `/${fbCommentId}`);
+  const body = new URLSearchParams({ is_hidden: hide ? "true" : "false", access_token: pageToken });
+  const res = await fetch(url, { method: "POST", body });
+  if (!res.ok) throw new Error(`Toggle hide failed: ${res.status} ${await readErrorBody(res)}`);
+  return (await res.json()) as { success?: boolean };
+}
+
+// Delete a comment on the Page.
+export async function deleteFbComment(
+  creds: MetaCreds,
+  fbCommentId: string,
+  pageToken: string,
+) {
+  const url = graphUrl(creds.meta_graph_version, `/${fbCommentId}?access_token=${encodeURIComponent(pageToken)}`);
+  const res = await fetch(url, { method: "DELETE" });
+  if (!res.ok) throw new Error(`Delete comment failed: ${res.status} ${await readErrorBody(res)}`);
+  return (await res.json()) as { success?: boolean };
+}
+
+// Send a Messenger message from a Page to a user (PSID).
+// messaging_type RESPONSE is valid inside the 24-hour standard messaging window.
+export async function sendPageMessage(
+  creds: MetaCreds,
+  pageToken: string,
+  recipientPsid: string,
+  text: string,
+  messagingType: "RESPONSE" | "UPDATE" | "MESSAGE_TAG" = "RESPONSE",
+  tag?: string,
+) {
+  const url = graphUrl(creds.meta_graph_version, `/me/messages`);
+  const payload: Record<string, unknown> = {
+    recipient: { id: recipientPsid },
+    message: { text },
+    messaging_type: messagingType,
+  };
+  if (messagingType === "MESSAGE_TAG" && tag) payload.tag = tag;
+  const res = await fetch(`${url}?access_token=${encodeURIComponent(pageToken)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(`Send message failed: ${res.status} ${await readErrorBody(res)}`);
+  return (await res.json()) as { message_id?: string; recipient_id?: string };
+}
+
