@@ -7,7 +7,12 @@ import {
   fetchManagedPages,
   publishPagePost,
   fetchRecentPagePosts,
+  replyToFbComment,
+  setFbCommentHidden,
+  deleteFbComment,
+  sendPageMessage,
 } from "./meta.helpers";
+
 
 // Lightweight check for the Settings UI: confirms credentials exist either as
 // env vars or as a per-workspace DB override.
@@ -464,4 +469,157 @@ export const triageItem = createServerFn({ method: "POST" })
     }
 
     return { ok: true, draft: parsed.draft_reply ?? null, sentiment, intent: parsed.intent ?? null };
+  });
+
+// ---------- Reply / moderation actions ----------
+
+async function loadCommentWithPage(userId: string, commentId: string) {
+  const { data: row } = await supabaseAdmin
+    .from("comments")
+    .select("*, pages!inner(id, user_id, fb_page_id, page_access_token)")
+    .eq("id", commentId)
+    .maybeSingle();
+  if (!row) throw new Error("Comment not found");
+  const page = (row as any).pages;
+  if (!page || page.user_id !== userId) throw new Error("Forbidden");
+  if (!page.page_access_token) throw new Error("Page not connected");
+  if (!row.fb_comment_id) throw new Error("Comment has no Facebook ID yet");
+  return { comment: row, page };
+}
+
+async function loadMessageWithPage(userId: string, messageId: string) {
+  const { data: row } = await supabaseAdmin
+    .from("messages")
+    .select("*, pages!inner(id, user_id, fb_page_id, page_access_token)")
+    .eq("id", messageId)
+    .maybeSingle();
+  if (!row) throw new Error("Message not found");
+  const page = (row as any).pages;
+  if (!page || page.user_id !== userId) throw new Error("Forbidden");
+  if (!page.page_access_token) throw new Error("Page not connected");
+  return { message: row, page };
+}
+
+export const replyToComment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z.object({
+      commentId: z.string().uuid(),
+      message: z.string().min(1).max(8000),
+    }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const userId = context.userId;
+    const { comment, page } = await loadCommentWithPage(userId, data.commentId);
+    const { workspaceId } = await getContext(userId);
+    const creds = await getMetaCredsForWorkspace(workspaceId);
+    if (!creds) throw new Error("Meta credentials not configured");
+
+    const result = await replyToFbComment(
+      creds,
+      comment.fb_comment_id as string,
+      page.page_access_token,
+      data.message,
+    );
+
+    await supabaseAdmin
+      .from("comments")
+      .update({ replied_at: new Date().toISOString() })
+      .eq("id", comment.id);
+
+    await supabaseAdmin.from("audit_logs").insert({
+      user_id: userId,
+      page_id: page.id,
+      event_type: "comment_replied",
+      description: `Replied to comment on ${page.fb_page_id}`,
+      metadata: { fb_comment_id: comment.fb_comment_id, reply_id: result.id },
+    });
+
+    return { ok: true, replyId: result.id };
+  });
+
+export const moderateComment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z.object({
+      commentId: z.string().uuid(),
+      action: z.enum(["hide", "unhide", "delete"]),
+    }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const userId = context.userId;
+    const { comment, page } = await loadCommentWithPage(userId, data.commentId);
+    const { workspaceId } = await getContext(userId);
+    const creds = await getMetaCredsForWorkspace(workspaceId);
+    if (!creds) throw new Error("Meta credentials not configured");
+
+    if (data.action === "delete") {
+      await deleteFbComment(creds, comment.fb_comment_id as string, page.page_access_token);
+      await supabaseAdmin.from("comments").delete().eq("id", comment.id);
+    } else {
+      const hide = data.action === "hide";
+      await setFbCommentHidden(creds, comment.fb_comment_id as string, page.page_access_token, hide);
+      await supabaseAdmin
+        .from("comments")
+        .update({ is_hidden: hide })
+        .eq("id", comment.id);
+    }
+
+    await supabaseAdmin.from("audit_logs").insert({
+      user_id: userId,
+      page_id: page.id,
+      event_type: `comment_${data.action}`,
+      description: `Comment ${data.action} on ${page.fb_page_id}`,
+      metadata: { fb_comment_id: comment.fb_comment_id },
+    });
+
+    return { ok: true };
+  });
+
+export const replyToMessage = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z.object({
+      messageId: z.string().uuid(),
+      text: z.string().min(1).max(2000),
+      messagingType: z.enum(["RESPONSE", "UPDATE", "MESSAGE_TAG"]).optional().default("RESPONSE"),
+      tag: z.string().max(64).optional(),
+    }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const userId = context.userId;
+    const { message, page } = await loadMessageWithPage(userId, data.messageId);
+    const { workspaceId } = await getContext(userId);
+    const creds = await getMetaCredsForWorkspace(workspaceId);
+    if (!creds) throw new Error("Meta credentials not configured");
+
+    const psid = (message.fb_user_id as string | null) ?? (message.conversation_id as string);
+    if (!psid) throw new Error("No recipient PSID on this message");
+
+    const result = await sendPageMessage(
+      creds,
+      page.page_access_token,
+      psid,
+      data.text,
+      data.messagingType,
+      data.tag,
+    );
+
+    await supabaseAdmin.from("messages").insert({
+      page_id: page.id,
+      conversation_id: message.conversation_id,
+      fb_user_id: psid,
+      direction: "out",
+      content: data.text,
+    });
+
+    await supabaseAdmin.from("audit_logs").insert({
+      user_id: userId,
+      page_id: page.id,
+      event_type: "message_replied",
+      description: `Sent Messenger reply on ${page.fb_page_id}`,
+      metadata: { fb_message_id: result.message_id ?? null, recipient: psid },
+    });
+
+    return { ok: true, fbMessageId: result.message_id ?? null };
   });
