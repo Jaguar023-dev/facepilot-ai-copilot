@@ -109,7 +109,7 @@ function ContentStudio() {
       if (status === "publish") {
         setPublishing(true);
         const r = await publishPost({ data: { postId: row.id } });
-        toast.success(`Published to Facebook (${r.fbPostId})`);
+        toast.success(r.fbPostId ? `Published to Facebook (${r.fbPostId})` : "Published to Facebook");
       } else if (status === "scheduled") {
         toast.success("Scheduled — the cron worker will publish it.");
       } else {
