@@ -14,7 +14,8 @@ import {
 } from "@/components/ui/select";
 import { Sparkles, Loader2, Wand2, Send, CalendarClock } from "lucide-react";
 import { draftPost } from "@/lib/ai.functions";
-import { publishPost } from "@/lib/meta.functions";
+import { confirmPublishedPost, publishPost } from "@/lib/meta.functions";
+import { publishFacebookPagePostWithSdk } from "@/lib/facebook-sdk";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -109,7 +110,13 @@ function ContentStudio() {
       if (status === "publish") {
         setPublishing(true);
         const r = await publishPost({ data: { postId: row.id } });
-        toast.success(r.fbPostId ? `Published to Facebook (${r.fbPostId})` : "Published to Facebook");
+        const fbPostId = await publishFacebookPagePostWithSdk({
+          fbPageId: r.fbPageId,
+          message: r.message,
+          imageDataUrl: r.imageDataUrl,
+        });
+        await confirmPublishedPost({ data: { postId: row.id, fbPostId } });
+        toast.success(`Published to Facebook (${fbPostId})`);
       } else if (status === "scheduled") {
         toast.success("Scheduled — the cron worker will publish it.");
       } else {
