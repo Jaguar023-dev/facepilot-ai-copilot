@@ -3,6 +3,8 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import {
   getMetaCredsForWorkspace,
   publishPagePost,
+  publishPagePost,
+  generateCaptionImage,
 } from "@/server/meta.helpers";
 
 // Cron-triggered route: publishes posts whose scheduled_for <= now and status = 'scheduled'.
