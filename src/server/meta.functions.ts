@@ -1,18 +1,24 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import {
-  getMetaCredsForWorkspace,
-  fetchManagedPages,
-  publishPagePost,
-  fetchRecentPagePosts,
-  replyToFbComment,
-  setFbCommentHidden,
-  deleteFbComment,
-  sendPageMessage,
-  generateCaptionImage,
-} from "./meta.helpers";
+
+// NOTE: Do NOT statically import `@/integrations/supabase/client.server` or
+// `./meta.helpers` at the top of this file. This file is reachable from the
+// client bundle via route components; the TanStack import-protection plugin
+// will fail the production build. Import them dynamically inside each handler
+// (and inside the module-level async helpers below).
+type ServerDeps = {
+  supabaseAdmin: typeof import("@/integrations/supabase/client.server")["supabaseAdmin"];
+  helpers: typeof import("./meta.helpers");
+};
+async function loadServerDeps(): Promise<ServerDeps> {
+  const [{ supabaseAdmin }, helpers] = await Promise.all([
+    import("@/integrations/supabase/client.server"),
+    import("./meta.helpers"),
+  ]);
+  return { supabaseAdmin, helpers };
+}
+
 
 
 // Lightweight check for the Settings UI: confirms credentials exist either as
