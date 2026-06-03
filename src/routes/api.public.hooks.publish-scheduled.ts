@@ -50,7 +50,8 @@ export const Route = createFileRoute("/api/public/hooks/publish-scheduled")({
               continue;
             }
 
-            const r = await publishPagePost(creds, page.fb_page_id, page.page_access_token, post.content);
+            const image = await generateCaptionImage(post.content);
+            const r = await publishPagePost(creds, page.fb_page_id, page.page_access_token, post.content, image);
 
             await supabaseAdmin
               .from("posts")
