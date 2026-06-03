@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Loader2, BarChart3, AlertCircle } from "lucide-react";
-import { getPageInsights } from "@/server/insights.functions";
+import { getPageInsights } from "@/lib/insights.functions";
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from "recharts";
 
 interface SeriesPoint {

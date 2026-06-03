@@ -12,7 +12,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Rocket, Trash2, Plane } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { listAutopilot, upsertAutopilot, deleteAutopilot } from "@/server/autopilot.functions";
+import { listAutopilot, upsertAutopilot, deleteAutopilot } from "@/lib/autopilot.functions";
 import { toast } from "sonner";
 
 function AutopilotErrorComponent({ error, reset }: { error: Error; reset: () => void }) {

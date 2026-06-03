@@ -9,12 +9,12 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 // (and inside the module-level async helpers below).
 type ServerDeps = {
   supabaseAdmin: typeof import("@/integrations/supabase/client.server")["supabaseAdmin"];
-  helpers: typeof import("./meta.helpers");
+  helpers: typeof import("@/server/meta.helpers");
 };
 async function loadServerDeps(): Promise<ServerDeps> {
   const [{ supabaseAdmin }, helpers] = await Promise.all([
     import("@/integrations/supabase/client.server"),
-    import("./meta.helpers"),
+    import("@/server/meta.helpers"),
   ]);
   return { supabaseAdmin, helpers };
 }

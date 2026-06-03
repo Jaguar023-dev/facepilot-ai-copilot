@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MessageCircle, X, Send, Loader2, Trash2, Bot } from "lucide-react";
 import ReactMarkdown from "react-markdown";
-import { sendChatMessage, getChatHistory } from "@/server/chat.functions";
+import { sendChatMessage, getChatHistory } from "@/lib/chat.functions";
 
 
 interface ChatMsg {

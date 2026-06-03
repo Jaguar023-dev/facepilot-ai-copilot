@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Facebook, RefreshCw, Sparkles, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { syncFacebookPages, scanBrandVoice } from "@/server/meta.functions";
+import { syncFacebookPages, scanBrandVoice } from "@/lib/meta.functions";
 
 export const Route = createFileRoute("/_authenticated/pages")({
   head: () => ({ meta: [{ title: "Pages — FACEPILOT AI" }] }),

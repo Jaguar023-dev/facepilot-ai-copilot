@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { callNvidiaAI } from "./nvidia-ai.server";
+import { callNvidiaAI } from "@/server/nvidia-ai.server";
 
 export const discoverTrends = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

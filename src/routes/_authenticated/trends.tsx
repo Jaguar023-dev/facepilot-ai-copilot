@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { TrendingUp, Sparkles, Loader2, Wand2, PenLine } from "lucide-react";
 import { toast } from "sonner";
-import { discoverTrends } from "@/server/trends.functions";
+import { discoverTrends } from "@/lib/trends.functions";
 import { formatDistanceToNow } from "date-fns";
 
 export const Route = createFileRoute("/_authenticated/trends")({

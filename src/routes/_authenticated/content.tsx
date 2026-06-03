@@ -13,8 +13,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Sparkles, Loader2, Wand2, Send, CalendarClock } from "lucide-react";
-import { draftPost } from "@/server/ai.functions";
-import { publishPost } from "@/server/meta.functions";
+import { draftPost } from "@/lib/ai.functions";
+import { publishPost } from "@/lib/meta.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 

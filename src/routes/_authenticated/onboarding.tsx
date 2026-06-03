@@ -36,7 +36,7 @@ function OnboardingPage() {
   async function load() {
     setLoading(true);
     try {
-      const { checkMetaConfig } = await import("@/server/meta.functions");
+      const { checkMetaConfig } = await import("@/lib/meta.functions");
       const r = await checkMetaConfig();
       setHasCreds(r.configured);
     } catch {

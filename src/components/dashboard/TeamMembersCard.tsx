@@ -13,7 +13,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Mail, Trash2, UserPlus, Copy } from "lucide-react";
 import { toast } from "sonner";
-import { inviteMember, revokeInvite } from "@/server/team.functions";
+import { inviteMember, revokeInvite } from "@/lib/team.functions";
 import { formatDistanceToNow } from "date-fns";
 
 interface InviteRow {
