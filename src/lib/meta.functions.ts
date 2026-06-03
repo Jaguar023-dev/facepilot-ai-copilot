@@ -262,11 +262,8 @@ export const publishPost = createServerFn({ method: "POST" })
     z.object({ postId: z.string().uuid() }).parse(input),
   )
   .handler(async ({ data, context }) => {
-    const { supabaseAdmin, helpers: { getMetaCredsForWorkspace, fetchManagedPages, publishPagePost, fetchRecentPagePosts, replyToFbComment, setFbCommentHidden, deleteFbComment, sendPageMessage, generateCaptionImage } } = await loadServerDeps();
+    const { supabaseAdmin, helpers: { generateCaptionImage } } = await loadServerDeps();
     const userId = context.userId;
-    const { workspaceId } = await getContext(userId);
-    const creds = await getMetaCredsForWorkspace(workspaceId);
-    if (!creds) throw new Error("Meta credentials not configured");
 
     const { data: post } = await supabaseAdmin
       .from("posts")
