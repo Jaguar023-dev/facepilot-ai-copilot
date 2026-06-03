@@ -101,7 +101,7 @@ export async function fbApi<T>(path: string, method: FacebookApiMethod, params: 
   });
 }
 
-async function getFreshPageAccessToken(fbPageId: string): Promise<string> {
+export async function getFacebookPageAccessTokenForPublish(fbPageId: string): Promise<string> {
   const login = await fbLogin(PAGE_PUBLISH_SCOPE);
   const userToken = login.authResponse?.accessToken;
   if (login.status !== "connected" || !userToken) {
@@ -163,8 +163,10 @@ async function publishPhotoViaBrowserFetch(
   throw new Error("Facebook did not return a post ID");
 }
 
-export async function publishFacebookPagePostWithSdk(input: FacebookPagePublishInput): Promise<string> {
-  const pageAccessToken = await getFreshPageAccessToken(input.fbPageId);
+export async function publishFacebookPagePostWithSdk(
+  input: FacebookPagePublishInput & { pageAccessToken?: string },
+): Promise<string> {
+  const pageAccessToken = input.pageAccessToken ?? (await getFacebookPageAccessTokenForPublish(input.fbPageId));
 
   if (input.imageDataUrl) {
     try {
