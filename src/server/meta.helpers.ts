@@ -126,6 +126,23 @@ export function graphUrl(version: string, path: string) {
   return `https://graph.facebook.com/${version}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
+// Facebook Graph API requires appsecret_proof on server-side calls.
+// proof = HMAC-SHA256(access_token, app_secret) hex-encoded.
+export async function appsecretProof(accessToken: string, appSecret: string): Promise<string> {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    enc.encode(appSecret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const sig = await crypto.subtle.sign("HMAC", key, enc.encode(accessToken));
+  return Array.from(new Uint8Array(sig))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
 async function readErrorBody(res: Response): Promise<string> {
   try {
     return (await res.text()).slice(0, 1500);
