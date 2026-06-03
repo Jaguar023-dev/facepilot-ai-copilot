@@ -85,7 +85,15 @@ function ContentStudio() {
       return;
     }
     setSaving(true);
+    let pageAccessToken: string | undefined;
     try {
+      if (status === "publish") {
+        setPublishing(true);
+        const selectedFbPageId = pages.find((p) => p.id === selectedPage)?.fbPageId;
+        if (!selectedFbPageId) throw new Error("Facebook Page ID is missing. Sync your Page and try again.");
+        pageAccessToken = await getFacebookPageAccessTokenForPublish(selectedFbPageId);
+      }
+
       const { data: u } = await supabase.auth.getUser();
       const userId = u.user?.id;
       if (!userId) throw new Error("Not signed in");
@@ -109,16 +117,12 @@ function ContentStudio() {
       if (error) throw error;
 
       if (status === "publish") {
-        setPublishing(true);
-        const selectedFbPageId = pages.find((p) => p.id === selectedPage)?.fbPageId;
-        if (!selectedFbPageId) throw new Error("Facebook Page ID is missing. Sync your Page and try again.");
-        const pageAccessToken = await getFacebookPageAccessTokenForPublish(selectedFbPageId);
         const r = await publishPost({ data: { postId: row.id } });
         const fbPostId = await publishFacebookPagePostWithSdk({
           fbPageId: r.fbPageId,
           message: r.message,
           imageDataUrl: r.imageDataUrl,
-          pageAccessToken,
+          pageAccessToken: pageAccessToken!,
         });
         await confirmPublishedPost({ data: { postId: row.id, fbPostId } });
         toast.success(`Published to Facebook (${fbPostId})`);
