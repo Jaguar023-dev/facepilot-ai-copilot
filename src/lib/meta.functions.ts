@@ -45,6 +45,16 @@ export const checkMetaConfig = createServerFn({ method: "GET" })
     };
   });
 
+export const getMetaClientConfig = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { helpers: { getMetaCredsForWorkspace } } = await loadServerDeps();
+    const { workspaceId } = await getContext(context.userId);
+    const creds = await getMetaCredsForWorkspace(workspaceId);
+    if (!creds?.meta_app_id) throw new Error("Meta credentials not configured");
+    return { appId: creds.meta_app_id };
+  });
+
 // Authorization helper: owner of the workspace OR admin role.
 async function assertCanEditCreds(userId: string, workspaceId: string) {
   const { supabaseAdmin, helpers: { getMetaCredsForWorkspace, fetchManagedPages, publishPagePost, fetchRecentPagePosts, replyToFbComment, setFbCommentHidden, deleteFbComment, sendPageMessage, generateCaptionImage } } = await loadServerDeps();
