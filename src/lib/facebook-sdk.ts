@@ -183,18 +183,20 @@ export async function publishFacebookPagePostWithSdk(
   const pageAccessToken = input.pageAccessToken ?? (await getFacebookPageAccessTokenForPublish(input.fbPageId));
 
   if (input.imageDataUrl) {
+    let photo: { id?: string; post_id?: string };
     try {
-      const photo = await fbApi<{ id?: string; post_id?: string }>(`/${input.fbPageId}/photos`, "post", {
+      photo = await fbApi<{ id?: string; post_id?: string }>(`/${input.fbPageId}/photos`, "post", {
         caption: input.message,
         published: true,
         source: dataUrlToBlob(input.imageDataUrl),
         access_token: pageAccessToken,
       });
-      if (photo.post_id) return photo.post_id;
-      if (photo.id) return resolvePhotoPostId(photo.id, pageAccessToken);
     } catch {
       return publishPhotoViaBrowserFetch(input.fbPageId, pageAccessToken, input.message, input.imageDataUrl);
     }
+    if (photo.post_id) return photo.post_id;
+    if (photo.id) return resolvePhotoPostId(photo.id, pageAccessToken);
+    throw new Error("Facebook did not return a post ID");
   }
 
   const post = await fbApi<{ id?: string }>(`/${input.fbPageId}/feed`, "post", {
