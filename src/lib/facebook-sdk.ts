@@ -11,21 +11,35 @@ declare global {
 }
 
 let loadPromise: Promise<any> | null = null;
+let initializedAppId: string | null = null;
 
-export function loadFacebookSdk(): Promise<any> {
+function initializeFacebookSdk(FB: any, appId: string) {
+  FB.init({
+    appId,
+    cookie: true,
+    xfbml: true,
+    version: FB_API_VERSION,
+  });
+  initializedAppId = appId;
+  FB.AppEvents?.logPageView?.();
+}
+
+export function loadFacebookSdk(appId = FB_APP_ID): Promise<any> {
   if (typeof window === "undefined") return Promise.reject(new Error("SSR"));
-  if (window.FB) return Promise.resolve(window.FB);
-  if (loadPromise) return loadPromise;
+  if (window.FB) {
+    if (initializedAppId !== appId) initializeFacebookSdk(window.FB, appId);
+    return Promise.resolve(window.FB);
+  }
+  if (loadPromise) {
+    return loadPromise.then((FB) => {
+      if (initializedAppId !== appId) initializeFacebookSdk(FB, appId);
+      return FB;
+    });
+  }
 
   loadPromise = new Promise((resolve) => {
     window.fbAsyncInit = function () {
-      window.FB!.init({
-        appId: FB_APP_ID,
-        cookie: true,
-        xfbml: true,
-        version: FB_API_VERSION,
-      });
-      window.FB!.AppEvents?.logPageView?.();
+      initializeFacebookSdk(window.FB!, appId);
       resolve(window.FB);
     };
 
@@ -57,8 +71,8 @@ export interface FbLoginResponse {
   };
 }
 
-export async function fbLogin(scope = "public_profile,email"): Promise<FbLoginResponse> {
-  const FB = await loadFacebookSdk();
+export async function fbLogin(scope = "public_profile,email", appId = FB_APP_ID): Promise<FbLoginResponse> {
+  const FB = await loadFacebookSdk(appId);
   return new Promise((resolve) => {
     FB.login((response: FbLoginResponse) => resolve(response), { scope });
   });
@@ -101,8 +115,8 @@ export async function fbApi<T>(path: string, method: FacebookApiMethod, params: 
   });
 }
 
-export async function getFacebookPageAccessTokenForPublish(fbPageId: string): Promise<string> {
-  const login = await fbLogin(PAGE_PUBLISH_SCOPE);
+export async function getFacebookPageAccessTokenForPublish(fbPageId: string, appId = FB_APP_ID): Promise<string> {
+  const login = await fbLogin(PAGE_PUBLISH_SCOPE, appId);
   const userToken = login.authResponse?.accessToken;
   if (login.status !== "connected" || !userToken) {
     throw new Error("Facebook login was not completed");
