@@ -15,7 +15,7 @@ import {
 import { Sparkles, Loader2, Wand2, Send, CalendarClock } from "lucide-react";
 import { draftPost } from "@/lib/ai.functions";
 import { confirmPublishedPost, publishPost } from "@/lib/meta.functions";
-import { publishFacebookPagePostWithSdk } from "@/lib/facebook-sdk";
+import { getFacebookPageAccessTokenForPublish, publishFacebookPagePostWithSdk } from "@/lib/facebook-sdk";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -31,6 +31,7 @@ export const Route = createFileRoute("/_authenticated/content")({
 interface PageOpt {
   id: string;
   name: string;
+  fbPageId: string;
 }
 
 function ContentStudio() {
@@ -50,8 +51,8 @@ function ContentStudio() {
 
   useEffect(() => {
     void (async () => {
-      const { data } = await supabase.from("pages").select("id, name");
-      setPages((data ?? []) as PageOpt[]);
+      const { data } = await supabase.from("pages").select("id, name, fb_page_id");
+      setPages((data ?? []).map((p) => ({ id: p.id, name: p.name, fbPageId: p.fb_page_id })));
       if (data && data.length > 0) setSelectedPage(data[0].id);
     })();
   }, []);
@@ -109,11 +110,15 @@ function ContentStudio() {
 
       if (status === "publish") {
         setPublishing(true);
+        const selectedFbPageId = pages.find((p) => p.id === selectedPage)?.fbPageId;
+        if (!selectedFbPageId) throw new Error("Facebook Page ID is missing. Sync your Page and try again.");
+        const pageAccessToken = await getFacebookPageAccessTokenForPublish(selectedFbPageId);
         const r = await publishPost({ data: { postId: row.id } });
         const fbPostId = await publishFacebookPagePostWithSdk({
           fbPageId: r.fbPageId,
           message: r.message,
           imageDataUrl: r.imageDataUrl,
+          pageAccessToken,
         });
         await confirmPublishedPost({ data: { postId: row.id, fbPostId } });
         toast.success(`Published to Facebook (${fbPostId})`);
