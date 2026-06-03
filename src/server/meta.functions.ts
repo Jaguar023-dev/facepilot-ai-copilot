@@ -11,6 +11,7 @@ import {
   setFbCommentHidden,
   deleteFbComment,
   sendPageMessage,
+  generateCaptionImage,
 } from "./meta.helpers";
 
 
