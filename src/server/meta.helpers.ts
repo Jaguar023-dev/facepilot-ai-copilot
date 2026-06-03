@@ -177,6 +177,7 @@ export async function fetchMe(creds: MetaCreds, accessToken: string) {
   const url = new URL(graphUrl(creds.meta_graph_version, "/me"));
   url.searchParams.set("fields", "id,name");
   url.searchParams.set("access_token", accessToken);
+  url.searchParams.set("appsecret_proof", await appsecretProof(accessToken, creds.meta_app_secret));
   const res = await fetch(url.toString());
   if (!res.ok) throw new Error(`/me failed (${res.status}): ${await readErrorBody(res)}`);
   return (await res.json()) as { id: string; name?: string; email?: string };
@@ -198,23 +199,84 @@ export async function fetchManagedPages(creds: MetaCreds, userToken: string): Pr
     "id,name,access_token,category,followers_count,picture{url}",
   );
   url.searchParams.set("access_token", userToken);
+  url.searchParams.set("appsecret_proof", await appsecretProof(userToken, creds.meta_app_secret));
   const res = await fetch(url.toString());
-  if (!res.ok) throw new Error(`/me/accounts failed: ${res.status} ${await res.text()}`);
+  if (!res.ok) throw new Error(`/me/accounts failed: ${res.status} ${await readErrorBody(res)}`);
   const json = (await res.json()) as { data: FbPage[] };
   return json.data ?? [];
 }
 
+// Generate a caption-matched image via Lovable AI Gateway (Gemini Nano-Banana).
+// Returns a PNG Blob, or null if generation is unavailable / fails (caller falls back to text-only).
+export async function generateCaptionImage(caption: string): Promise<Blob | null> {
+  const key = process.env.LOVABLE_API_KEY;
+  if (!key) return null;
+  try {
+    const res = await fetch("https://ai.gateway.lovable.dev/v1/images/generations", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "google/gemini-2.5-flash-image",
+        messages: [
+          {
+            role: "user",
+            content: `Create a vibrant, scroll-stopping, photorealistic social media image that visually matches this Facebook post. No text, no logos, no watermarks. Square 1:1 composition, clear focal subject, balanced lighting, lifestyle/editorial feel.\n\nPost caption:\n${caption}`,
+          },
+        ],
+        modalities: ["image", "text"],
+      }),
+    });
+    if (!res.ok) {
+      console.warn("Image gen failed", res.status, (await res.text()).slice(0, 300));
+      return null;
+    }
+    const json = (await res.json()) as { data?: Array<{ b64_json?: string }> };
+    const b64 = json.data?.[0]?.b64_json;
+    if (!b64) return null;
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    return new Blob([bytes], { type: "image/png" });
+  } catch (e) {
+    console.warn("Image gen error", e);
+    return null;
+  }
+}
+
+// Publish a Page post. If an image is provided, uploads via /{pageId}/photos
+// (which creates a feed post with a photo); else uses /{pageId}/feed for text.
+// Always returns { id } where id is the feed post id when available.
 export async function publishPagePost(
   creds: MetaCreds,
   pageId: string,
   pageToken: string,
   message: string,
+  image?: Blob | null,
 ) {
+  const proof = await appsecretProof(pageToken, creds.meta_app_secret);
+
+  if (image) {
+    const url = graphUrl(creds.meta_graph_version, `/${pageId}/photos`);
+    const fd = new FormData();
+    fd.append("caption", message);
+    fd.append("access_token", pageToken);
+    fd.append("appsecret_proof", proof);
+    fd.append("published", "true");
+    fd.append("source", image, "image.png");
+    const res = await fetch(url, { method: "POST", body: fd });
+    if (!res.ok) {
+      const body = await readErrorBody(res);
+      console.warn("Photo publish failed, falling back to text-only", res.status, body);
+    } else {
+      const json = (await res.json()) as { id?: string; post_id?: string };
+      return { id: json.post_id ?? json.id ?? "" };
+    }
+  }
+
   const url = graphUrl(creds.meta_graph_version, `/${pageId}/feed`);
-  const body = new URLSearchParams({ message, access_token: pageToken });
+  const body = new URLSearchParams({ message, access_token: pageToken, appsecret_proof: proof });
   const res = await fetch(url, { method: "POST", body });
-  if (!res.ok) throw new Error(`Publish failed: ${res.status} ${await res.text()}`);
-  return (await res.json()) as { id: string };
+  if (!res.ok) throw new Error(`Publish failed: ${res.status} ${await readErrorBody(res)}`);
+  const json = (await res.json()) as { id: string };
+  return { id: json.id };
 }
 
 export async function fetchRecentPagePosts(
@@ -227,8 +289,9 @@ export async function fetchRecentPagePosts(
   url.searchParams.set("fields", "id,message,created_time,permalink_url");
   url.searchParams.set("limit", String(limit));
   url.searchParams.set("access_token", pageToken);
+  url.searchParams.set("appsecret_proof", await appsecretProof(pageToken, creds.meta_app_secret));
   const res = await fetch(url.toString());
-  if (!res.ok) throw new Error(`Fetch posts failed: ${res.status}`);
+  if (!res.ok) throw new Error(`Fetch posts failed: ${res.status} ${await readErrorBody(res)}`);
   const json = (await res.json()) as { data: Array<{ id: string; message?: string; created_time: string }> };
   return json.data ?? [];
 }
@@ -257,6 +320,7 @@ export async function fetchPageInsights(
   url.searchParams.set("metric", metrics.join(","));
   url.searchParams.set("period", period);
   url.searchParams.set("access_token", pageToken);
+  url.searchParams.set("appsecret_proof", await appsecretProof(pageToken, creds.meta_app_secret));
   const res = await fetch(url.toString());
   if (!res.ok) {
     // Don't throw — Page Insights requires app review approval; just return [].
@@ -274,7 +338,11 @@ export async function replyToFbComment(
   message: string,
 ) {
   const url = graphUrl(creds.meta_graph_version, `/${fbCommentId}/comments`);
-  const body = new URLSearchParams({ message, access_token: pageToken });
+  const body = new URLSearchParams({
+    message,
+    access_token: pageToken,
+    appsecret_proof: await appsecretProof(pageToken, creds.meta_app_secret),
+  });
   const res = await fetch(url, { method: "POST", body });
   if (!res.ok) throw new Error(`Reply to comment failed: ${res.status} ${await readErrorBody(res)}`);
   return (await res.json()) as { id: string };
@@ -288,7 +356,11 @@ export async function setFbCommentHidden(
   hide: boolean,
 ) {
   const url = graphUrl(creds.meta_graph_version, `/${fbCommentId}`);
-  const body = new URLSearchParams({ is_hidden: hide ? "true" : "false", access_token: pageToken });
+  const body = new URLSearchParams({
+    is_hidden: hide ? "true" : "false",
+    access_token: pageToken,
+    appsecret_proof: await appsecretProof(pageToken, creds.meta_app_secret),
+  });
   const res = await fetch(url, { method: "POST", body });
   if (!res.ok) throw new Error(`Toggle hide failed: ${res.status} ${await readErrorBody(res)}`);
   return (await res.json()) as { success?: boolean };
@@ -300,7 +372,11 @@ export async function deleteFbComment(
   fbCommentId: string,
   pageToken: string,
 ) {
-  const url = graphUrl(creds.meta_graph_version, `/${fbCommentId}?access_token=${encodeURIComponent(pageToken)}`);
+  const proof = await appsecretProof(pageToken, creds.meta_app_secret);
+  const url = graphUrl(
+    creds.meta_graph_version,
+    `/${fbCommentId}?access_token=${encodeURIComponent(pageToken)}&appsecret_proof=${proof}`,
+  );
   const res = await fetch(url, { method: "DELETE" });
   if (!res.ok) throw new Error(`Delete comment failed: ${res.status} ${await readErrorBody(res)}`);
   return (await res.json()) as { success?: boolean };
@@ -323,11 +399,15 @@ export async function sendPageMessage(
     messaging_type: messagingType,
   };
   if (messagingType === "MESSAGE_TAG" && tag) payload.tag = tag;
-  const res = await fetch(`${url}?access_token=${encodeURIComponent(pageToken)}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
+  const proof = await appsecretProof(pageToken, creds.meta_app_secret);
+  const res = await fetch(
+    `${url}?access_token=${encodeURIComponent(pageToken)}&appsecret_proof=${proof}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    },
+  );
   if (!res.ok) throw new Error(`Send message failed: ${res.status} ${await readErrorBody(res)}`);
   return (await res.json()) as { message_id?: string; recipient_id?: string };
 }
