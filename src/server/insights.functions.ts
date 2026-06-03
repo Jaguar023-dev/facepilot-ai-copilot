@@ -1,14 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { getMetaCredsForWorkspace, fetchPageInsights } from "./meta.helpers";
 
 export const getPageInsights = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({ pageId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { getMetaCredsForWorkspace, fetchPageInsights } = await import("./meta.helpers");
     const userId = context.userId;
+
     const { data: page } = await supabaseAdmin
       .from("pages")
       .select("id, name, fb_page_id, page_access_token, workspace_id, user_id")
