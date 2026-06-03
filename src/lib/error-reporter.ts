@@ -1,6 +1,6 @@
 // Client-side error reporter. Sends errors to the logError server fn.
 // Safe to call even when unauthenticated (will silently no-op on 401).
-import { logError } from "@/server/errors.functions";
+import { logError } from "@/lib/errors.functions";
 
 let installed = false;
 

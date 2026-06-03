@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { MessageSquare, Mail, Sparkles, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { triageItem } from "@/server/meta.functions";
+import { triageItem } from "@/lib/meta.functions";
 
 export const Route = createFileRoute("/_authenticated/inbox")({
   head: () => ({ meta: [{ title: "Inbox — FACEPILOT AI" }] }),

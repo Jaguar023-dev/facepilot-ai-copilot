@@ -10,7 +10,7 @@ import {
   getMetaCredentials,
   saveMetaCredentials,
   clearMetaCredentials,
-} from "@/server/meta.functions";
+} from "@/lib/meta.functions";
 
 type Status = {
   configured: boolean;
