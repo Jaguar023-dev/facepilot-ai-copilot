@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { getMetaCredsForWorkspace, publishPagePost } from "@/server/meta.helpers";
+import { getMetaCredsForWorkspace, publishPagePost, generateCaptionImage } from "@/server/meta.helpers";
 import { callNvidiaAI } from "@/server/nvidia-ai.server";
 
 // Cron-triggered: finds autopilot configs whose next_run_at <= now,
