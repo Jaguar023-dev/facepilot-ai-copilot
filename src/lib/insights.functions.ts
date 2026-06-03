@@ -7,7 +7,7 @@ export const getPageInsights = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => z.object({ pageId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { getMetaCredsForWorkspace, fetchPageInsights } = await import("./meta.helpers");
+    const { getMetaCredsForWorkspace, fetchPageInsights } = await import("@/server/meta.helpers");
     const userId = context.userId;
 
     const { data: page } = await supabaseAdmin

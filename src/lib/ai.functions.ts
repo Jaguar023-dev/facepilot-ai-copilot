@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { callNvidiaAI } from "./nvidia-ai.server";
+import { callNvidiaAI } from "@/server/nvidia-ai.server";
 
 const draftSchema = z.object({
   topic: z.string().min(1).max(2000),

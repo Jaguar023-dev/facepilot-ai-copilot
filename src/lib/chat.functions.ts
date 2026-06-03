@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { callNvidiaAI } from "./nvidia-ai.server";
+import { callNvidiaAI } from "@/server/nvidia-ai.server";
 
 const SITE_KNOWLEDGE = `You are FACEPILOT AI Assistant — an intelligent, friendly helper embedded in the FACEPILOT AI platform. You know everything about the site and help new users navigate its features.
 
