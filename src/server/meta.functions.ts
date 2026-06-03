@@ -11,6 +11,7 @@ import {
   setFbCommentHidden,
   deleteFbComment,
   sendPageMessage,
+  generateCaptionImage,
 } from "./meta.helpers";
 
 
@@ -268,11 +269,14 @@ export const publishPost = createServerFn({ method: "POST" })
       .maybeSingle();
     if (!page?.page_access_token) throw new Error("Page not connected");
 
+    const image = await generateCaptionImage(post.content);
+
     const result = await publishPagePost(
       creds,
       page.fb_page_id,
       page.page_access_token,
       post.content,
+      image,
     );
 
     await supabaseAdmin
@@ -289,7 +293,7 @@ export const publishPost = createServerFn({ method: "POST" })
       page_id: page.id,
       event_type: "post_published",
       description: `Published post to ${page.name}`,
-      metadata: { fb_post_id: result.id },
+      metadata: { fb_post_id: result.id, with_image: !!image },
     });
 
     return { success: true, fbPostId: result.id };

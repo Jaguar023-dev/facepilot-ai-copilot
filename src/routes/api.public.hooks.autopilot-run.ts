@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { getMetaCredsForWorkspace, publishPagePost } from "@/server/meta.helpers";
+import { getMetaCredsForWorkspace, publishPagePost, generateCaptionImage } from "@/server/meta.helpers";
 import { callNvidiaAI } from "@/server/nvidia-ai.server";
 
 // Cron-triggered: finds autopilot configs whose next_run_at <= now,
@@ -64,7 +64,8 @@ export const Route = createFileRoute("/api/public/hooks/autopilot-run")({
             // 2. Publish to Facebook
             const creds = await getMetaCredsForWorkspace(page.workspace_id);
             if (!creds) throw new Error("Meta credentials missing");
-            const r = await publishPagePost(creds, page.fb_page_id, page.page_access_token, content);
+            const image = await generateCaptionImage(content);
+            const r = await publishPagePost(creds, page.fb_page_id, page.page_access_token, content, image);
 
             // 3. Record the post
             await supabaseAdmin.from("posts").insert({
