@@ -26,7 +26,7 @@ async function loadServerDeps(): Promise<ServerDeps> {
 export const checkMetaConfig = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { supabaseAdmin, helpers: { getMetaCredsForWorkspace, fetchManagedPages, publishPagePost, fetchRecentPagePosts, replyToFbComment, setFbCommentHidden, deleteFbComment, sendPageMessage, generateCaptionImage } } = await loadServerDeps();
+    const { supabaseAdmin, helpers: { generateCaptionImage } } = await loadServerDeps();
     const userId = context.userId;
     const { workspaceId } = await getContext(userId);
     const { data: row } = await supabaseAdmin
@@ -43,6 +43,16 @@ export const checkMetaConfig = createServerFn({ method: "GET" })
       hasVerifyToken: !!(row?.meta_webhook_verify_token || process.env.META_WEBHOOK_VERIFY_TOKEN),
       source: dbConfigured ? ("workspace" as const) : envConfigured ? ("env" as const) : ("none" as const),
     };
+  });
+
+export const getMetaClientConfig = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { helpers: { getMetaCredsForWorkspace } } = await loadServerDeps();
+    const { workspaceId } = await getContext(context.userId);
+    const creds = await getMetaCredsForWorkspace(workspaceId);
+    if (!creds?.meta_app_id) throw new Error("Meta credentials not configured");
+    return { appId: creds.meta_app_id };
   });
 
 // Authorization helper: owner of the workspace OR admin role.
@@ -262,11 +272,8 @@ export const publishPost = createServerFn({ method: "POST" })
     z.object({ postId: z.string().uuid() }).parse(input),
   )
   .handler(async ({ data, context }) => {
-    const { supabaseAdmin, helpers: { getMetaCredsForWorkspace, fetchManagedPages, publishPagePost, fetchRecentPagePosts, replyToFbComment, setFbCommentHidden, deleteFbComment, sendPageMessage, generateCaptionImage } } = await loadServerDeps();
+    const { supabaseAdmin, helpers: { generateCaptionImage } } = await loadServerDeps();
     const userId = context.userId;
-    const { workspaceId } = await getContext(userId);
-    const creds = await getMetaCredsForWorkspace(workspaceId);
-    if (!creds) throw new Error("Meta credentials not configured");
 
     const { data: post } = await supabaseAdmin
       .from("posts")
@@ -278,39 +285,63 @@ export const publishPost = createServerFn({ method: "POST" })
 
     const { data: page } = await supabaseAdmin
       .from("pages")
-      .select("*")
+      .select("id, fb_page_id")
       .eq("id", post.page_id)
       .maybeSingle();
-    if (!page?.page_access_token) throw new Error("Page not connected");
+    if (!page?.fb_page_id) throw new Error("Page not connected");
 
     const image = await generateCaptionImage(post.content);
+    let imageDataUrl: string | null = null;
+    if (image) {
+      const bytes = new Uint8Array(await image.arrayBuffer());
+      let binary = "";
+      for (let i = 0; i < bytes.length; i += 1) binary += String.fromCharCode(bytes[i]);
+      imageDataUrl = `data:${image.type || "image/png"};base64,${btoa(binary)}`;
+    }
 
-    const result = await publishPagePost(
-      creds,
-      page.fb_page_id,
-      page.page_access_token,
-      post.content,
-      image,
-    );
+    return {
+      success: true,
+      fbPageId: page.fb_page_id,
+      message: post.content,
+      imageDataUrl,
+    };
+  });
+
+export const confirmPublishedPost = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z.object({ postId: z.string().uuid(), fbPostId: z.string().min(1).max(256) }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await loadServerDeps();
+    const userId = context.userId;
+
+    const { data: post } = await supabaseAdmin
+      .from("posts")
+      .select("id, page_id")
+      .eq("id", data.postId)
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (!post) throw new Error("Post not found");
 
     await supabaseAdmin
       .from("posts")
       .update({
         status: "published",
-        fb_post_id: result.id,
+        fb_post_id: data.fbPostId,
         published_at: new Date().toISOString(),
       })
       .eq("id", post.id);
 
     await supabaseAdmin.from("audit_logs").insert({
       user_id: userId,
-      page_id: page.id,
+      page_id: post.page_id,
       event_type: "post_published",
-      description: `Published post to ${page.name}`,
-      metadata: { fb_post_id: result.id, with_image: !!image },
+      description: "Published post to Facebook",
+      metadata: { fb_post_id: data.fbPostId },
     });
 
-    return { success: true, fbPostId: result.id };
+    return { success: true, fbPostId: data.fbPostId };
   });
 
 // Brand-voice scanner: pulls recent Page posts and asks AI to analyze tone, themes, audience.
