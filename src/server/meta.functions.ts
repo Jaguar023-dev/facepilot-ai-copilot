@@ -26,6 +26,7 @@ async function loadServerDeps(): Promise<ServerDeps> {
 export const checkMetaConfig = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    const { supabaseAdmin, helpers: { getMetaCredsForWorkspace, fetchManagedPages, publishPagePost, fetchRecentPagePosts, replyToFbComment, setFbCommentHidden, deleteFbComment, sendPageMessage, generateCaptionImage } } = await loadServerDeps();
     const userId = context.userId;
     const { workspaceId } = await getContext(userId);
     const { data: row } = await supabaseAdmin
@@ -46,7 +47,8 @@ export const checkMetaConfig = createServerFn({ method: "GET" })
 
 // Authorization helper: owner of the workspace OR admin role.
 async function assertCanEditCreds(userId: string, workspaceId: string) {
-  const { data: ws } = await supabaseAdmin
+  const { supabaseAdmin, helpers: { getMetaCredsForWorkspace, fetchManagedPages, publishPagePost, fetchRecentPagePosts, replyToFbComment, setFbCommentHidden, deleteFbComment, sendPageMessage, generateCaptionImage } } = await loadServerDeps();
+    const { data: ws } = await supabaseAdmin
     .from("workspaces")
     .select("owner_id")
     .eq("id", workspaceId)
@@ -66,6 +68,7 @@ async function assertCanEditCreds(userId: string, workspaceId: string) {
 export const getMetaCredentials = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    const { supabaseAdmin, helpers: { getMetaCredsForWorkspace, fetchManagedPages, publishPagePost, fetchRecentPagePosts, replyToFbComment, setFbCommentHidden, deleteFbComment, sendPageMessage, generateCaptionImage } } = await loadServerDeps();
     const userId = context.userId;
     const { workspaceId } = await getContext(userId);
     await assertCanEditCreds(userId, workspaceId);
@@ -108,6 +111,7 @@ export const saveMetaCredentials = createServerFn({ method: "POST" })
       .parse(input),
   )
   .handler(async ({ data, context }) => {
+    const { supabaseAdmin, helpers: { getMetaCredsForWorkspace, fetchManagedPages, publishPagePost, fetchRecentPagePosts, replyToFbComment, setFbCommentHidden, deleteFbComment, sendPageMessage, generateCaptionImage } } = await loadServerDeps();
     const userId = context.userId;
     const { workspaceId } = await getContext(userId);
     await assertCanEditCreds(userId, workspaceId);
@@ -167,6 +171,7 @@ export const saveMetaCredentials = createServerFn({ method: "POST" })
 export const clearMetaCredentials = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    const { supabaseAdmin, helpers: { getMetaCredsForWorkspace, fetchManagedPages, publishPagePost, fetchRecentPagePosts, replyToFbComment, setFbCommentHidden, deleteFbComment, sendPageMessage, generateCaptionImage } } = await loadServerDeps();
     const userId = context.userId;
     const { workspaceId } = await getContext(userId);
     await assertCanEditCreds(userId, workspaceId);
@@ -181,7 +186,8 @@ export const clearMetaCredentials = createServerFn({ method: "POST" })
 
 // Resolve the user's primary workspace + active FB connection. Auto-creates a workspace if missing.
 async function getContext(userId: string) {
-  let { data: ws } = await supabaseAdmin
+  const { supabaseAdmin, helpers: { getMetaCredsForWorkspace, fetchManagedPages, publishPagePost, fetchRecentPagePosts, replyToFbComment, setFbCommentHidden, deleteFbComment, sendPageMessage, generateCaptionImage } } = await loadServerDeps();
+    let { data: ws } = await supabaseAdmin
     .from("workspaces")
     .select("id")
     .eq("owner_id", userId)
@@ -212,6 +218,7 @@ async function getContext(userId: string) {
 export const syncFacebookPages = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    const { supabaseAdmin, helpers: { getMetaCredsForWorkspace, fetchManagedPages, publishPagePost, fetchRecentPagePosts, replyToFbComment, setFbCommentHidden, deleteFbComment, sendPageMessage, generateCaptionImage } } = await loadServerDeps();
     const userId = context.userId;
     const { workspaceId, connection } = await getContext(userId);
     if (!connection) throw new Error("Connect Facebook first");
@@ -255,6 +262,7 @@ export const publishPost = createServerFn({ method: "POST" })
     z.object({ postId: z.string().uuid() }).parse(input),
   )
   .handler(async ({ data, context }) => {
+    const { supabaseAdmin, helpers: { getMetaCredsForWorkspace, fetchManagedPages, publishPagePost, fetchRecentPagePosts, replyToFbComment, setFbCommentHidden, deleteFbComment, sendPageMessage, generateCaptionImage } } = await loadServerDeps();
     const userId = context.userId;
     const { workspaceId } = await getContext(userId);
     const creds = await getMetaCredsForWorkspace(workspaceId);
@@ -310,6 +318,7 @@ export const scanBrandVoice = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({ pageId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
+    const { supabaseAdmin, helpers: { getMetaCredsForWorkspace, fetchManagedPages, publishPagePost, fetchRecentPagePosts, replyToFbComment, setFbCommentHidden, deleteFbComment, sendPageMessage, generateCaptionImage } } = await loadServerDeps();
     const userId = context.userId;
     const { workspaceId } = await getContext(userId);
     const creds = await getMetaCredsForWorkspace(workspaceId);
@@ -402,6 +411,7 @@ export const triageItem = createServerFn({ method: "POST" })
       .parse(input),
   )
   .handler(async ({ data, context }) => {
+    const { supabaseAdmin, helpers: { getMetaCredsForWorkspace, fetchManagedPages, publishPagePost, fetchRecentPagePosts, replyToFbComment, setFbCommentHidden, deleteFbComment, sendPageMessage, generateCaptionImage } } = await loadServerDeps();
     const userId = context.userId;
     const LOVABLE_API_KEY = process.env.LOVABLE_API_KEY;
     if (!LOVABLE_API_KEY) throw new Error("AI gateway not configured");
@@ -484,7 +494,8 @@ export const triageItem = createServerFn({ method: "POST" })
 // ---------- Reply / moderation actions ----------
 
 async function loadCommentWithPage(userId: string, commentId: string) {
-  const { data: row } = await supabaseAdmin
+  const { supabaseAdmin, helpers: { getMetaCredsForWorkspace, fetchManagedPages, publishPagePost, fetchRecentPagePosts, replyToFbComment, setFbCommentHidden, deleteFbComment, sendPageMessage, generateCaptionImage } } = await loadServerDeps();
+    const { data: row } = await supabaseAdmin
     .from("comments")
     .select("*, pages!inner(id, user_id, fb_page_id, page_access_token)")
     .eq("id", commentId)
@@ -498,7 +509,8 @@ async function loadCommentWithPage(userId: string, commentId: string) {
 }
 
 async function loadMessageWithPage(userId: string, messageId: string) {
-  const { data: row } = await supabaseAdmin
+  const { supabaseAdmin, helpers: { getMetaCredsForWorkspace, fetchManagedPages, publishPagePost, fetchRecentPagePosts, replyToFbComment, setFbCommentHidden, deleteFbComment, sendPageMessage, generateCaptionImage } } = await loadServerDeps();
+    const { data: row } = await supabaseAdmin
     .from("messages")
     .select("*, pages!inner(id, user_id, fb_page_id, page_access_token)")
     .eq("id", messageId)
@@ -519,6 +531,7 @@ export const replyToComment = createServerFn({ method: "POST" })
     }).parse(input),
   )
   .handler(async ({ data, context }) => {
+    const { supabaseAdmin, helpers: { getMetaCredsForWorkspace, fetchManagedPages, publishPagePost, fetchRecentPagePosts, replyToFbComment, setFbCommentHidden, deleteFbComment, sendPageMessage, generateCaptionImage } } = await loadServerDeps();
     const userId = context.userId;
     const { comment, page } = await loadCommentWithPage(userId, data.commentId);
     const { workspaceId } = await getContext(userId);
@@ -557,6 +570,7 @@ export const moderateComment = createServerFn({ method: "POST" })
     }).parse(input),
   )
   .handler(async ({ data, context }) => {
+    const { supabaseAdmin, helpers: { getMetaCredsForWorkspace, fetchManagedPages, publishPagePost, fetchRecentPagePosts, replyToFbComment, setFbCommentHidden, deleteFbComment, sendPageMessage, generateCaptionImage } } = await loadServerDeps();
     const userId = context.userId;
     const { comment, page } = await loadCommentWithPage(userId, data.commentId);
     const { workspaceId } = await getContext(userId);
@@ -597,6 +611,7 @@ export const replyToMessage = createServerFn({ method: "POST" })
     }).parse(input),
   )
   .handler(async ({ data, context }) => {
+    const { supabaseAdmin, helpers: { getMetaCredsForWorkspace, fetchManagedPages, publishPagePost, fetchRecentPagePosts, replyToFbComment, setFbCommentHidden, deleteFbComment, sendPageMessage, generateCaptionImage } } = await loadServerDeps();
     const userId = context.userId;
     const { message, page } = await loadMessageWithPage(userId, data.messageId);
     const { workspaceId } = await getContext(userId);
