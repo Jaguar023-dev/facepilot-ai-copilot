@@ -73,3 +73,118 @@ export async function fbGetLoginStatus(): Promise<FbLoginResponse> {
   const FB = await loadFacebookSdk();
   return new Promise((resolve) => FB.getLoginStatus((r: FbLoginResponse) => resolve(r)));
 }
+
+type FacebookApiMethod = "get" | "post" | "delete";
+
+export interface FacebookPagePublishInput {
+  fbPageId: string;
+  message: string;
+  imageDataUrl?: string | null;
+}
+
+const PAGE_PUBLISH_SCOPE = ["pages_show_list", "pages_read_engagement", "pages_manage_posts"].join(",");
+
+export async function fbApi<T>(path: string, method: FacebookApiMethod, params: Record<string, unknown> = {}): Promise<T> {
+  const FB = await loadFacebookSdk();
+  return new Promise((resolve, reject) => {
+    FB.api(path, method, params, (response: any) => {
+      if (!response) {
+        reject(new Error("Facebook returned no response"));
+        return;
+      }
+      if (response.error) {
+        reject(new Error(response.error.message ?? "Facebook API error"));
+        return;
+      }
+      resolve(response as T);
+    });
+  });
+}
+
+async function getFreshPageAccessToken(fbPageId: string): Promise<string> {
+  const login = await fbLogin(PAGE_PUBLISH_SCOPE);
+  const userToken = login.authResponse?.accessToken;
+  if (login.status !== "connected" || !userToken) {
+    throw new Error("Facebook login was not completed");
+  }
+
+  const pages = await fbApi<{ data?: Array<{ id: string; name?: string; access_token?: string }> }>("/me/accounts", "get", {
+    fields: "id,name,access_token",
+    access_token: userToken,
+  });
+  const page = pages.data?.find((p) => p.id === fbPageId);
+  if (!page?.access_token) {
+    throw new Error("Facebook did not return publishing access for the selected Page");
+  }
+  return page.access_token;
+}
+
+function dataUrlToBlob(dataUrl: string): Blob {
+  const [header, payload] = dataUrl.split(",");
+  if (!header || !payload) throw new Error("Generated image is invalid");
+  const mime = header.match(/^data:(.*?);base64$/)?.[1] ?? "image/png";
+  const binary = atob(payload);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+  return new Blob([bytes], { type: mime });
+}
+
+async function resolvePhotoPostId(photoId: string, pageAccessToken: string): Promise<string> {
+  const photo = await fbApi<{ post_id?: string }>(`/${photoId}`, "get", {
+    fields: "post_id",
+    access_token: pageAccessToken,
+  });
+  if (!photo.post_id) throw new Error("Facebook uploaded the image but did not create a visible Page post");
+  return photo.post_id;
+}
+
+async function publishPhotoViaBrowserFetch(
+  fbPageId: string,
+  pageAccessToken: string,
+  message: string,
+  imageDataUrl: string,
+): Promise<string> {
+  const fd = new FormData();
+  fd.append("caption", message);
+  fd.append("published", "true");
+  fd.append("access_token", pageAccessToken);
+  fd.append("source", dataUrlToBlob(imageDataUrl), "generated-post-image.png");
+
+  const res = await fetch(`https://graph.facebook.com/${FB_API_VERSION}/${fbPageId}/photos`, {
+    method: "POST",
+    body: fd,
+  });
+  const json = (await res.json().catch(() => ({}))) as { id?: string; post_id?: string; error?: { message?: string } };
+  if (!res.ok || json.error) {
+    throw new Error(json.error?.message ?? `Facebook photo publish failed (${res.status})`);
+  }
+  if (json.post_id) return json.post_id;
+  if (json.id) return resolvePhotoPostId(json.id, pageAccessToken);
+  throw new Error("Facebook did not return a post ID");
+}
+
+export async function publishFacebookPagePostWithSdk(input: FacebookPagePublishInput): Promise<string> {
+  const pageAccessToken = await getFreshPageAccessToken(input.fbPageId);
+
+  if (input.imageDataUrl) {
+    try {
+      const photo = await fbApi<{ id?: string; post_id?: string }>(`/${input.fbPageId}/photos`, "post", {
+        caption: input.message,
+        published: true,
+        source: dataUrlToBlob(input.imageDataUrl),
+        access_token: pageAccessToken,
+      });
+      if (photo.post_id) return photo.post_id;
+      if (photo.id) return resolvePhotoPostId(photo.id, pageAccessToken);
+    } catch {
+      return publishPhotoViaBrowserFetch(input.fbPageId, pageAccessToken, input.message, input.imageDataUrl);
+    }
+  }
+
+  const post = await fbApi<{ id?: string }>(`/${input.fbPageId}/feed`, "post", {
+    message: input.message,
+    access_token: pageAccessToken,
+  });
+  if (!post.id) throw new Error("Facebook did not return a post ID");
+  return post.id;
+}
