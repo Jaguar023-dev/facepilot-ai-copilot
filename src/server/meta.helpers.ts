@@ -25,10 +25,13 @@ function normalizeGraphVersion(v: string | null | undefined): string {
   return s;
 }
 
+// Hardcoded Meta app credentials (per user request).
+export const HARDCODED_META_APP_ID = "2797594713950128";
+export const HARDCODED_META_APP_SECRET = "f7e4ecd4c5b16a7138aff0104d748818";
+
 function envCreds(workspaceId: string, redirectUri: string | null = null): MetaCreds | null {
-  const id = process.env.META_APP_ID;
-  const secret = process.env.META_APP_SECRET;
-  if (!id || !secret) return null;
+  const id = process.env.META_APP_ID || HARDCODED_META_APP_ID;
+  const secret = process.env.META_APP_SECRET || HARDCODED_META_APP_SECRET;
   return {
     workspace_id: workspaceId,
     meta_app_id: id,
