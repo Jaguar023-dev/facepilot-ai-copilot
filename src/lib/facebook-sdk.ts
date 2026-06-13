@@ -1,6 +1,6 @@
 // Facebook SDK for JavaScript loader + typed helpers.
 // App ID is public (client-side OAuth dialog), safe to ship in code.
-export const FB_APP_ID = "4414728042119922";
+export const FB_APP_ID = "2797594713950128";
 export const FB_API_VERSION = "v21.0";
 
 declare global {

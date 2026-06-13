@@ -25,10 +25,13 @@ function normalizeGraphVersion(v: string | null | undefined): string {
   return s;
 }
 
+// Hardcoded Meta app credentials (per user request).
+export const HARDCODED_META_APP_ID = "2797594713950128";
+export const HARDCODED_META_APP_SECRET = "f7e4ecd4c5b16a7138aff0104d748818";
+
 function envCreds(workspaceId: string, redirectUri: string | null = null): MetaCreds | null {
-  const id = process.env.META_APP_ID;
-  const secret = process.env.META_APP_SECRET;
-  if (!id || !secret) return null;
+  const id = process.env.META_APP_ID || HARDCODED_META_APP_ID;
+  const secret = process.env.META_APP_SECRET || HARDCODED_META_APP_SECRET;
   return {
     workspace_id: workspaceId,
     meta_app_id: id,
@@ -88,7 +91,8 @@ export async function findCredsByVerifyToken(token: string): Promise<MetaCreds |
 // Return every app secret that could have signed a webhook (env + all DB rows).
 export async function getAllMetaAppSecrets(): Promise<string[]> {
   const out: string[] = [];
-  if (process.env.META_APP_SECRET) out.push(process.env.META_APP_SECRET);
+  out.push(HARDCODED_META_APP_SECRET);
+  if (process.env.META_APP_SECRET && !out.includes(process.env.META_APP_SECRET)) out.push(process.env.META_APP_SECRET);
   const { data } = await supabaseAdmin
     .from("integration_credentials")
     .select("meta_app_secret")
