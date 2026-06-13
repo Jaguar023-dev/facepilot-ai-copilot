@@ -364,6 +364,8 @@ export type Database = {
           fb_user_id: string
           id: string
           last_health_check: string | null
+          last_refreshed_at: string | null
+          page_token_expires_at: string | null
           scopes: string[] | null
           status: string
           token_expires_at: string | null
@@ -378,6 +380,8 @@ export type Database = {
           fb_user_id: string
           id?: string
           last_health_check?: string | null
+          last_refreshed_at?: string | null
+          page_token_expires_at?: string | null
           scopes?: string[] | null
           status?: string
           token_expires_at?: string | null
@@ -392,6 +396,8 @@ export type Database = {
           fb_user_id?: string
           id?: string
           last_health_check?: string | null
+          last_refreshed_at?: string | null
+          page_token_expires_at?: string | null
           scopes?: string[] | null
           status?: string
           token_expires_at?: string | null
@@ -408,6 +414,42 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      facebook_sessions: {
+        Row: {
+          access_token: string
+          created_at: string
+          expires_at: string | null
+          fb_user_id: string
+          granted_scopes: string[]
+          last_refreshed_at: string
+          token_type: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          access_token: string
+          created_at?: string
+          expires_at?: string | null
+          fb_user_id: string
+          granted_scopes?: string[]
+          last_refreshed_at?: string
+          token_type?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          access_token?: string
+          created_at?: string
+          expires_at?: string | null
+          fb_user_id?: string
+          granted_scopes?: string[]
+          last_refreshed_at?: string
+          token_type?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       fb_groups: {
         Row: {
