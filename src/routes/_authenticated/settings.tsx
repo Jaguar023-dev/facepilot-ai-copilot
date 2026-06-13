@@ -3,7 +3,7 @@ import { PageContainer, PageHeader } from "@/components/dashboard/PageHeader";
 import { useAuth } from "@/hooks/useAuth";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { MetaIntegrationCard } from "@/components/dashboard/MetaIntegrationCard";
+import { FacebookConnectionCard } from "@/components/dashboard/FacebookConnectionCard";
 import { TeamMembersCard } from "@/components/dashboard/TeamMembersCard";
 
 export const Route = createFileRoute("/_authenticated/settings")({
@@ -28,7 +28,7 @@ function SettingsPage() {
         </div>
 
         <TeamMembersCard />
-        <MetaIntegrationCard />
+        <FacebookConnectionCard />
       </div>
     </PageContainer>
   );
