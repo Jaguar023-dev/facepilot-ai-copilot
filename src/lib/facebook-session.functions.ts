@@ -73,55 +73,77 @@ export const persistFacebookSession = createServerFn({ method: "POST" })
       { onConflict: "user_id" },
     );
 
-    // 3. Refresh per-page tokens via /me/accounts (these derive long-lived from a long-lived user token)
+    // 3. Upsert facebook_connections (user-level row) + pages via /me/accounts
+    const { data: ws } = await supabaseAdmin
+      .from("workspaces")
+      .select("id")
+      .eq("owner_id", context.userId)
+      .limit(1)
+      .maybeSingle();
+    const workspaceId = ws?.id ?? null;
+
+    const { data: connRow } = await supabaseAdmin
+      .from("facebook_connections")
+      .upsert(
+        {
+          user_id: context.userId,
+          workspace_id: workspaceId,
+          fb_user_id: data.fb_user_id,
+          access_token: longToken,
+          token_expires_at: expiresAt,
+          scopes: data.granted_scopes,
+          status: "active",
+          last_health_check: new Date().toISOString(),
+          last_refreshed_at: new Date().toISOString(),
+        },
+        { onConflict: "user_id" },
+      )
+      .select("id")
+      .maybeSingle();
+
     try {
       const pagesUrl = new URL(`https://graph.facebook.com/${version}/me/accounts`);
-      pagesUrl.searchParams.set("fields", "id,name,access_token,category,picture{url}");
+      pagesUrl.searchParams.set("fields", "id,name,access_token,category,picture{url},followers_count");
       pagesUrl.searchParams.set("access_token", longToken);
       const pRes = await fetch(pagesUrl.toString());
       if (pRes.ok) {
         const pJson = (await pRes.json()) as {
-          data?: Array<{ id: string; name: string; access_token: string; category?: string; picture?: { data?: { url?: string } } }>;
+          data?: Array<{
+            id: string;
+            name: string;
+            access_token: string;
+            category?: string;
+            followers_count?: number;
+            picture?: { data?: { url?: string } };
+          }>;
         };
-        const pages = pJson.data ?? [];
-        // Find workspace for this user (use first owned workspace)
-        const { data: ws } = await supabaseAdmin
-          .from("workspaces")
-          .select("id")
-          .eq("owner_id", context.userId)
-          .limit(1)
-          .maybeSingle();
-        const workspaceId = ws?.id;
-        if (workspaceId) {
-          for (const page of pages) {
-            await supabaseAdmin.from("facebook_connections").upsert(
-              {
-                workspace_id: workspaceId,
-                fb_page_id: page.id,
-                page_name: page.name,
-                page_access_token: page.access_token,
-                category: page.category ?? null,
-                avatar_url: page.picture?.data?.url ?? null,
-                last_refreshed_at: new Date().toISOString(),
-                page_token_expires_at: null, // page tokens from long-lived user tokens do not expire
-                connected_by: context.userId,
-              },
-              { onConflict: "workspace_id,fb_page_id" },
-            );
-          }
+        for (const page of pJson.data ?? []) {
+          await supabaseAdmin.from("pages").upsert(
+            {
+              user_id: context.userId,
+              workspace_id: workspaceId,
+              connection_id: connRow?.id ?? null,
+              fb_page_id: page.id,
+              name: page.name,
+              category: page.category ?? null,
+              picture_url: page.picture?.data?.url ?? null,
+              follower_count: page.followers_count ?? 0,
+              page_access_token: page.access_token,
+            },
+            { onConflict: "user_id,fb_page_id" },
+          );
         }
       }
     } catch (e) {
-      console.warn("Page token refresh skipped:", e);
+      console.warn("Page refresh skipped:", e);
     }
 
     // 4. Audit
     await supabaseAdmin.from("audit_logs").insert({
       user_id: context.userId,
-      action: "token_refresh",
-      entity_type: "facebook_session",
-      entity_id: data.fb_user_id,
-      metadata: { expires_at: expiresAt, scopes: data.granted_scopes },
+      event_type: "token_refresh",
+      description: "Facebook long-lived token refreshed",
+      metadata: { expires_at: expiresAt, scopes: data.granted_scopes, fb_user_id: data.fb_user_id },
     });
 
     return {
@@ -188,8 +210,8 @@ export const disconnectFacebookSession = createServerFn({ method: "POST" })
     await supabaseAdmin.from("facebook_sessions").delete().eq("user_id", context.userId);
     await supabaseAdmin.from("audit_logs").insert({
       user_id: context.userId,
-      action: "facebook_disconnect",
-      entity_type: "facebook_session",
+      event_type: "facebook_disconnect",
+      description: "User disconnected Facebook",
       metadata: {},
     });
     return { ok: true as const };
