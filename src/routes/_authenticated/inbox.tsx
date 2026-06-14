@@ -67,7 +67,7 @@ function InboxPage() {
       <PageHeader
         title="Unified Inbox"
         description="Live comments and Messenger conversations for the selected Page."
-        actions={
+        action={
           <div className="flex items-center gap-2">
             <ActivePageSelector />
             <Button size="sm" variant="outline" onClick={refresh} disabled={!enabled}>
