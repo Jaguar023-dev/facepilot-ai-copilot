@@ -70,13 +70,13 @@ export const appendConversationTurn = createServerFn({ method: "POST" })
       { role: data.role, content: data.content, at: new Date().toISOString() },
     ].slice(-MAX_TURNS);
     if (existing) {
-      await admin.from("conversation_context").update({ turns: next }).eq("id", existing.id);
+      await admin.from("conversation_context").update({ turns: next as never }).eq("id", existing.id);
     } else {
-      await admin.from("conversation_context").insert({
+      await admin.from("conversation_context").insert([{
         page_id: data.pageId,
         conversation_id: data.conversationId,
-        turns: next,
-      });
+        turns: next as never,
+      }] as never);
     }
     return { ok: true as const, turns: next };
   });
