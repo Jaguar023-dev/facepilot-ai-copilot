@@ -24,12 +24,6 @@ function Dashboard() {
     })();
   }, []);
 
-  async function connectFacebook() {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) return;
-    window.location.href = `/api/public/meta/oauth/start?user_id=${session.user.id}&scope=pages`;
-  }
-
   return (
     <PageContainer>
       <PageHeader
@@ -37,15 +31,18 @@ function Dashboard() {
         description="Your AI is monitoring everything. Here's what's happening across your connected Pages."
         action={
           <div className="flex gap-2">
-            <Button onClick={connectFacebook} className="bg-[#1877F2] hover:bg-[#1565d8] text-white shadow-glow-sm">
-              <Facebook className="h-4 w-4 mr-2" /> Continue with Facebook
-            </Button>
+            <Link to="/settings">
+              <Button className="bg-[#1877F2] hover:bg-[#1565d8] text-white shadow-glow-sm">
+                <Facebook className="h-4 w-4 mr-2" /> Continue with Facebook
+              </Button>
+            </Link>
             <Link to="/pages">
               <Button variant="outline">Manage Pages</Button>
             </Link>
           </div>
         }
       />
+
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
         <StatCard label="Connected Pages" value={pageCount} icon={Facebook} />
