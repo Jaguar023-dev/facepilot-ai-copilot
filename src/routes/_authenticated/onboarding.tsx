@@ -25,7 +25,6 @@ function OnboardingPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
-  const [hasCreds, setHasCreds] = useState(false);
   const [hasPages, setHasPages] = useState(false);
   const [hasIntel, setHasIntel] = useState(false);
 
@@ -35,13 +34,6 @@ function OnboardingPage() {
 
   async function load() {
     setLoading(true);
-    try {
-      const { checkMetaConfig } = await import("@/lib/meta.functions");
-      const r = await checkMetaConfig();
-      setHasCreds(r.configured);
-    } catch {
-      setHasCreds(false);
-    }
     const { count: pageCount } = await supabase.from("pages").select("*", { count: "exact", head: true });
     setHasPages((pageCount ?? 0) > 0);
     const { count: intelCount } = await supabase
@@ -54,20 +46,11 @@ function OnboardingPage() {
 
   const steps: Step[] = [
     {
-      id: "creds",
-      title: "Add your Meta App credentials",
-      description: "We use these to securely connect FACEPILOT AI to your Facebook Pages.",
-      cta: "Open Settings",
-      to: "/settings",
-      icon: Settings,
-      done: hasCreds,
-    },
-    {
       id: "pages",
       title: "Connect your Facebook Pages",
-      description: "Sign in with Facebook and choose the Pages you want FACEPILOT to manage.",
-      cta: "Connect a Page",
-      to: "/pages",
+      description: "Click Continue with Facebook in Settings to authorize and pull the Pages you manage.",
+      cta: "Connect Facebook",
+      to: "/settings",
       icon: Facebook,
       done: hasPages,
     },
@@ -81,6 +64,7 @@ function OnboardingPage() {
       done: hasIntel,
     },
   ];
+
 
   const allDone = steps.every((s) => s.done);
   const completed = steps.filter((s) => s.done).length;

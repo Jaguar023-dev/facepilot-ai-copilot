@@ -106,9 +106,11 @@ function PagesPage() {
                 Sync
               </Button>
             )}
-            <Button onClick={connectFacebook} className="bg-gradient-primary text-primary-foreground shadow-glow-sm">
-              <Facebook className="h-4 w-4 mr-2" /> Connect Facebook
-            </Button>
+            <Link to="/settings">
+              <Button className="bg-gradient-primary text-primary-foreground shadow-glow-sm">
+                <Facebook className="h-4 w-4 mr-2" /> Connect Facebook
+              </Button>
+            </Link>
           </div>
         }
       />
@@ -120,11 +122,13 @@ function PagesPage() {
         <EmptyState
           icon={Facebook}
           title="No Pages connected"
-          description="Connect Facebook via Meta OAuth to fetch the Pages you manage."
+          description="Click Continue with Facebook in Settings to connect your Pages."
           action={
-            <Button onClick={connectFacebook} className="bg-gradient-primary text-primary-foreground">
-              <Facebook className="h-4 w-4 mr-2" /> Connect Facebook
-            </Button>
+            <Link to="/settings">
+              <Button className="bg-gradient-primary text-primary-foreground">
+                <Facebook className="h-4 w-4 mr-2" /> Connect Facebook
+              </Button>
+            </Link>
           }
         />
       ) : (
