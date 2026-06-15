@@ -14,8 +14,7 @@ import {
 } from "@/components/ui/select";
 import { Sparkles, Loader2, Wand2, Send, CalendarClock } from "lucide-react";
 import { draftPost } from "@/lib/ai.functions";
-import { confirmPublishedPost, getMetaClientConfig, publishPost } from "@/lib/meta.functions";
-import { getFacebookPageAccessTokenForPublish, publishFacebookPagePostWithSdk } from "@/lib/facebook-sdk";
+import { publishPost } from "@/lib/meta.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -46,7 +45,6 @@ function ContentStudio() {
   const [pages, setPages] = useState<PageOpt[]>([]);
   const [selectedPage, setSelectedPage] = useState<string>("");
   const [scheduleAt, setScheduleAt] = useState<string>("");
-  const [metaAppId, setMetaAppId] = useState<string>("");
   const [saving, setSaving] = useState(false);
   const [publishing, setPublishing] = useState(false);
 
@@ -55,7 +53,6 @@ function ContentStudio() {
       const { data } = await supabase.from("pages").select("id, name, fb_page_id");
       setPages((data ?? []).map((p) => ({ id: p.id, name: p.name, fbPageId: p.fb_page_id })));
       if (data && data.length > 0) setSelectedPage(data[0].id);
-      getMetaClientConfig().then((config) => setMetaAppId(config.appId)).catch(() => setMetaAppId(""));
     })();
   }, []);
 
@@ -87,14 +84,8 @@ function ContentStudio() {
       return;
     }
     setSaving(true);
-    let pageAccessToken: string | undefined;
     try {
-      if (status === "publish") {
-        setPublishing(true);
-        const selectedFbPageId = pages.find((p) => p.id === selectedPage)?.fbPageId;
-        if (!selectedFbPageId) throw new Error("Facebook Page ID is missing. Sync your Page and try again.");
-        pageAccessToken = await getFacebookPageAccessTokenForPublish(selectedFbPageId, metaAppId || undefined);
-      }
+      if (status === "publish") setPublishing(true);
 
       const { data: u } = await supabase.auth.getUser();
       const userId = u.user?.id;
@@ -120,14 +111,7 @@ function ContentStudio() {
 
       if (status === "publish") {
         const r = await publishPost({ data: { postId: row.id } });
-        const fbPostId = await publishFacebookPagePostWithSdk({
-          fbPageId: r.fbPageId,
-          message: r.message,
-          imageDataUrl: r.imageDataUrl,
-          pageAccessToken: pageAccessToken!,
-        });
-        await confirmPublishedPost({ data: { postId: row.id, fbPostId } });
-        toast.success(`Published to Facebook (${fbPostId})`);
+        toast.success(`Published to Facebook (${r.fbPostId})`);
       } else if (status === "scheduled") {
         toast.success("Scheduled — the cron worker will publish it.");
       } else {
