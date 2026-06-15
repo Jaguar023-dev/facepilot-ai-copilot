@@ -48,7 +48,7 @@ function PagesPage() {
 
   async function load() {
     setLoading(true);
-    const { data: u } = await supabase.auth.getUser();
+
     
 
     const { data } = await supabase
