@@ -33,8 +33,6 @@ import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authentica
 import { Route as ApiPublicMetaWebhookRouteImport } from './routes/api.public.meta.webhook'
 import { Route as ApiPublicHooksPublishScheduledRouteImport } from './routes/api.public.hooks.publish-scheduled'
 import { Route as ApiPublicHooksAutopilotRunRouteImport } from './routes/api.public.hooks.autopilot-run'
-import { Route as ApiPublicMetaOauthStartRouteImport } from './routes/api.public.meta.oauth.start'
-import { Route as ApiPublicMetaOauthCallbackRouteImport } from './routes/api.public.meta.oauth.callback'
 
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
@@ -157,17 +155,6 @@ const ApiPublicHooksAutopilotRunRoute =
     path: '/api/public/hooks/autopilot-run',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicMetaOauthStartRoute = ApiPublicMetaOauthStartRouteImport.update({
-  id: '/api/public/meta/oauth/start',
-  path: '/api/public/meta/oauth/start',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicMetaOauthCallbackRoute =
-  ApiPublicMetaOauthCallbackRouteImport.update({
-    id: '/api/public/meta/oauth/callback',
-    path: '/api/public/meta/oauth/callback',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -193,8 +180,6 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/autopilot-run': typeof ApiPublicHooksAutopilotRunRoute
   '/api/public/hooks/publish-scheduled': typeof ApiPublicHooksPublishScheduledRoute
   '/api/public/meta/webhook': typeof ApiPublicMetaWebhookRoute
-  '/api/public/meta/oauth/callback': typeof ApiPublicMetaOauthCallbackRoute
-  '/api/public/meta/oauth/start': typeof ApiPublicMetaOauthStartRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -220,8 +205,6 @@ export interface FileRoutesByTo {
   '/api/public/hooks/autopilot-run': typeof ApiPublicHooksAutopilotRunRoute
   '/api/public/hooks/publish-scheduled': typeof ApiPublicHooksPublishScheduledRoute
   '/api/public/meta/webhook': typeof ApiPublicMetaWebhookRoute
-  '/api/public/meta/oauth/callback': typeof ApiPublicMetaOauthCallbackRoute
-  '/api/public/meta/oauth/start': typeof ApiPublicMetaOauthStartRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -249,8 +232,6 @@ export interface FileRoutesById {
   '/api/public/hooks/autopilot-run': typeof ApiPublicHooksAutopilotRunRoute
   '/api/public/hooks/publish-scheduled': typeof ApiPublicHooksPublishScheduledRoute
   '/api/public/meta/webhook': typeof ApiPublicMetaWebhookRoute
-  '/api/public/meta/oauth/callback': typeof ApiPublicMetaOauthCallbackRoute
-  '/api/public/meta/oauth/start': typeof ApiPublicMetaOauthStartRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -278,8 +259,6 @@ export interface FileRouteTypes {
     | '/api/public/hooks/autopilot-run'
     | '/api/public/hooks/publish-scheduled'
     | '/api/public/meta/webhook'
-    | '/api/public/meta/oauth/callback'
-    | '/api/public/meta/oauth/start'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -305,8 +284,6 @@ export interface FileRouteTypes {
     | '/api/public/hooks/autopilot-run'
     | '/api/public/hooks/publish-scheduled'
     | '/api/public/meta/webhook'
-    | '/api/public/meta/oauth/callback'
-    | '/api/public/meta/oauth/start'
   id:
     | '__root__'
     | '/'
@@ -333,8 +310,6 @@ export interface FileRouteTypes {
     | '/api/public/hooks/autopilot-run'
     | '/api/public/hooks/publish-scheduled'
     | '/api/public/meta/webhook'
-    | '/api/public/meta/oauth/callback'
-    | '/api/public/meta/oauth/start'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -348,8 +323,6 @@ export interface RootRouteChildren {
   ApiPublicHooksAutopilotRunRoute: typeof ApiPublicHooksAutopilotRunRoute
   ApiPublicHooksPublishScheduledRoute: typeof ApiPublicHooksPublishScheduledRoute
   ApiPublicMetaWebhookRoute: typeof ApiPublicMetaWebhookRoute
-  ApiPublicMetaOauthCallbackRoute: typeof ApiPublicMetaOauthCallbackRoute
-  ApiPublicMetaOauthStartRoute: typeof ApiPublicMetaOauthStartRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -522,20 +495,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksAutopilotRunRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/meta/oauth/start': {
-      id: '/api/public/meta/oauth/start'
-      path: '/api/public/meta/oauth/start'
-      fullPath: '/api/public/meta/oauth/start'
-      preLoaderRoute: typeof ApiPublicMetaOauthStartRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/meta/oauth/callback': {
-      id: '/api/public/meta/oauth/callback'
-      path: '/api/public/meta/oauth/callback'
-      fullPath: '/api/public/meta/oauth/callback'
-      preLoaderRoute: typeof ApiPublicMetaOauthCallbackRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -588,8 +547,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksAutopilotRunRoute: ApiPublicHooksAutopilotRunRoute,
   ApiPublicHooksPublishScheduledRoute: ApiPublicHooksPublishScheduledRoute,
   ApiPublicMetaWebhookRoute: ApiPublicMetaWebhookRoute,
-  ApiPublicMetaOauthCallbackRoute: ApiPublicMetaOauthCallbackRoute,
-  ApiPublicMetaOauthStartRoute: ApiPublicMetaOauthStartRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { PageContainer, PageHeader } from "@/components/dashboard/PageHeader";
@@ -35,7 +35,7 @@ function PagesPage() {
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [scanningId, setScanningId] = useState<string | null>(null);
-  const [userId, setUserId] = useState<string | null>(null);
+  
 
   useEffect(() => {
     if (search.meta_connected) toast.success(`Connected ${search.pages ?? 0} Page(s) from Facebook`);
@@ -48,8 +48,8 @@ function PagesPage() {
 
   async function load() {
     setLoading(true);
-    const { data: u } = await supabase.auth.getUser();
-    setUserId(u.user?.id ?? null);
+
+    
 
     const { data } = await supabase
       .from("pages")
@@ -67,13 +67,6 @@ function PagesPage() {
     }
   }
 
-  function connectFacebook() {
-    if (!userId) {
-      toast.error("Not signed in");
-      return;
-    }
-    window.location.href = `/api/public/meta/oauth/start?user_id=${userId}`;
-  }
 
   async function sync() {
     setSyncing(true);
@@ -113,9 +106,11 @@ function PagesPage() {
                 Sync
               </Button>
             )}
-            <Button onClick={connectFacebook} className="bg-gradient-primary text-primary-foreground shadow-glow-sm">
-              <Facebook className="h-4 w-4 mr-2" /> Connect Facebook
-            </Button>
+            <Link to="/settings">
+              <Button className="bg-gradient-primary text-primary-foreground shadow-glow-sm">
+                <Facebook className="h-4 w-4 mr-2" /> Connect Facebook
+              </Button>
+            </Link>
           </div>
         }
       />
@@ -127,11 +122,13 @@ function PagesPage() {
         <EmptyState
           icon={Facebook}
           title="No Pages connected"
-          description="Connect Facebook via Meta OAuth to fetch the Pages you manage."
+          description="Click Continue with Facebook in Settings to connect your Pages."
           action={
-            <Button onClick={connectFacebook} className="bg-gradient-primary text-primary-foreground">
-              <Facebook className="h-4 w-4 mr-2" /> Connect Facebook
-            </Button>
+            <Link to="/settings">
+              <Button className="bg-gradient-primary text-primary-foreground">
+                <Facebook className="h-4 w-4 mr-2" /> Connect Facebook
+              </Button>
+            </Link>
           }
         />
       ) : (
