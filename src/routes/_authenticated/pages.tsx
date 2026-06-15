@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { PageContainer, PageHeader } from "@/components/dashboard/PageHeader";
@@ -67,13 +67,6 @@ function PagesPage() {
     }
   }
 
-  function connectFacebook() {
-    if (!userId) {
-      toast.error("Not signed in");
-      return;
-    }
-    window.location.href = `/api/public/meta/oauth/start?user_id=${userId}`;
-  }
 
   async function sync() {
     setSyncing(true);
