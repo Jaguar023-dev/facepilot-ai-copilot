@@ -35,7 +35,7 @@ function PagesPage() {
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [scanningId, setScanningId] = useState<string | null>(null);
-  const [userId, setUserId] = useState<string | null>(null);
+  
 
   useEffect(() => {
     if (search.meta_connected) toast.success(`Connected ${search.pages ?? 0} Page(s) from Facebook`);
@@ -49,7 +49,7 @@ function PagesPage() {
   async function load() {
     setLoading(true);
     const { data: u } = await supabase.auth.getUser();
-    setUserId(u.user?.id ?? null);
+    
 
     const { data } = await supabase
       .from("pages")
