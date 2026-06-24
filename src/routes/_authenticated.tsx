@@ -26,6 +26,7 @@ const navItems = [
   { to: "/pages", label: "Pages", icon: Facebook },
   { to: "/groups", label: "Groups", icon: Users },
   { to: "/content", label: "Content Studio", icon: FileText },
+  { to: "/content-manager", label: "Content Manager", icon: LayoutGrid },
   { to: "/calendar", label: "Calendar", icon: CalendarClock },
   { to: "/autopilot", label: "Auto-Pilot", icon: Plane },
   { to: "/inbox", label: "Inbox", icon: MessageSquare },
