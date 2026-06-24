@@ -229,7 +229,7 @@ function ContentManagerPage() {
       return sync({ data: { pageId: activePage.id, limit: 200 } });
     },
     onSuccess: (r) => {
-      toast({ title: "Synced", description: `Pulled ${r.fetched} posts (${r.upserted} updated)` });
+      toast("Synced", { description: `Pulled ${r.fetched} posts (${r.upserted} updated)` });
       qc.invalidateQueries({ queryKey: ["fb_page_posts"] });
     },
     onError: (e: Error) => toast.error("Sync failed", { description: e.message }),
@@ -280,7 +280,7 @@ function ContentManagerPage() {
     setActiveBulkOp(r.operationId);
     setSelected(new Set());
     tick({}).catch(() => undefined);
-    toast({ title: "Archive started", description: `${selectedIds.length} posts queued` });
+    toast("Archive started", { description: `${selectedIds.length} posts queued` });
   };
 
   const exportSelected = () => {
@@ -317,12 +317,12 @@ function ContentManagerPage() {
     a.download = `posts-${Date.now()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
-    toast({ title: "Exported", description: `${rows.length} posts exported` });
+    toast("Exported", { description: `${rows.length} posts exported` });
   };
 
   const runAnalyze = async () => {
     if (!activePage || !selectedIds.length) return;
-    toast({ title: "Analyzing…", description: `${selectedIds.length} posts` });
+    toast("Analyzing…", { description: `${selectedIds.length} posts` });
     try {
       const r = await analyzeFn({
         data: { pageId: activePage.id, fbPostIds: selectedIds.slice(0, 100) },
