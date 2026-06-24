@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import {
   LayoutDashboard, FileText, MessageSquare, ShieldCheck, TrendingUp,
-  BarChart3, Scroll, Settings, LogOut, Sparkles, Facebook, CalendarClock, Rocket, Plane, Users, AlertTriangle,
+  BarChart3, Scroll, Settings, LogOut, Sparkles, Facebook, CalendarClock, Rocket, Plane, Users, AlertTriangle, LayoutGrid,
 } from "lucide-react";
 import { Loader2 } from "lucide-react";
 import { NotificationsBell } from "@/components/dashboard/NotificationsBell";
