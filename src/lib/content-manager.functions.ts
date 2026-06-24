@@ -617,7 +617,7 @@ export const analyzePosts = createServerFn({ method: "POST" })
       event_type: "content.ai_analyze",
       metadata: { count: posts?.length ?? 0 },
     });
-    return parsed as Record<string, unknown> as { [key: string]: unknown };
+    return parsed as { [key: string]: {} };
   });
 
 // Restore archived post (locally; re-publish requires duplicate).
