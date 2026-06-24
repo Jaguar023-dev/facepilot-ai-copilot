@@ -24,6 +24,7 @@ import { Route as AuthenticatedInboxRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedGroupsRouteImport } from './routes/_authenticated/groups'
 import { Route as AuthenticatedErrorsRouteImport } from './routes/_authenticated/errors'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedContentManagerRouteImport } from './routes/_authenticated/content-manager'
 import { Route as AuthenticatedContentRouteImport } from './routes/_authenticated/content'
 import { Route as AuthenticatedCalendarRouteImport } from './routes/_authenticated/calendar'
 import { Route as AuthenticatedAutopilotRouteImport } from './routes/_authenticated/autopilot'
@@ -109,6 +110,12 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedContentManagerRoute =
+  AuthenticatedContentManagerRouteImport.update({
+    id: '/content-manager',
+    path: '/content-manager',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedContentRoute = AuthenticatedContentRouteImport.update({
   id: '/content',
   path: '/content',
@@ -175,6 +182,7 @@ export interface FileRoutesByFullPath {
   '/autopilot': typeof AuthenticatedAutopilotRoute
   '/calendar': typeof AuthenticatedCalendarRoute
   '/content': typeof AuthenticatedContentRoute
+  '/content-manager': typeof AuthenticatedContentManagerRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/errors': typeof AuthenticatedErrorsRoute
   '/groups': typeof AuthenticatedGroupsRoute
@@ -201,6 +209,7 @@ export interface FileRoutesByTo {
   '/autopilot': typeof AuthenticatedAutopilotRoute
   '/calendar': typeof AuthenticatedCalendarRoute
   '/content': typeof AuthenticatedContentRoute
+  '/content-manager': typeof AuthenticatedContentManagerRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/errors': typeof AuthenticatedErrorsRoute
   '/groups': typeof AuthenticatedGroupsRoute
@@ -229,6 +238,7 @@ export interface FileRoutesById {
   '/_authenticated/autopilot': typeof AuthenticatedAutopilotRoute
   '/_authenticated/calendar': typeof AuthenticatedCalendarRoute
   '/_authenticated/content': typeof AuthenticatedContentRoute
+  '/_authenticated/content-manager': typeof AuthenticatedContentManagerRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/errors': typeof AuthenticatedErrorsRoute
   '/_authenticated/groups': typeof AuthenticatedGroupsRoute
@@ -257,6 +267,7 @@ export interface FileRouteTypes {
     | '/autopilot'
     | '/calendar'
     | '/content'
+    | '/content-manager'
     | '/dashboard'
     | '/errors'
     | '/groups'
@@ -283,6 +294,7 @@ export interface FileRouteTypes {
     | '/autopilot'
     | '/calendar'
     | '/content'
+    | '/content-manager'
     | '/dashboard'
     | '/errors'
     | '/groups'
@@ -310,6 +322,7 @@ export interface FileRouteTypes {
     | '/_authenticated/autopilot'
     | '/_authenticated/calendar'
     | '/_authenticated/content'
+    | '/_authenticated/content-manager'
     | '/_authenticated/dashboard'
     | '/_authenticated/errors'
     | '/_authenticated/groups'
@@ -446,6 +459,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/content-manager': {
+      id: '/_authenticated/content-manager'
+      path: '/content-manager'
+      fullPath: '/content-manager'
+      preLoaderRoute: typeof AuthenticatedContentManagerRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/content': {
       id: '/_authenticated/content'
       path: '/content'
@@ -526,6 +546,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAutopilotRoute: typeof AuthenticatedAutopilotRoute
   AuthenticatedCalendarRoute: typeof AuthenticatedCalendarRoute
   AuthenticatedContentRoute: typeof AuthenticatedContentRoute
+  AuthenticatedContentManagerRoute: typeof AuthenticatedContentManagerRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedErrorsRoute: typeof AuthenticatedErrorsRoute
   AuthenticatedGroupsRoute: typeof AuthenticatedGroupsRoute
@@ -543,6 +564,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAutopilotRoute: AuthenticatedAutopilotRoute,
   AuthenticatedCalendarRoute: AuthenticatedCalendarRoute,
   AuthenticatedContentRoute: AuthenticatedContentRoute,
+  AuthenticatedContentManagerRoute: AuthenticatedContentManagerRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedErrorsRoute: AuthenticatedErrorsRoute,
   AuthenticatedGroupsRoute: AuthenticatedGroupsRoute,
