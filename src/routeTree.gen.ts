@@ -24,6 +24,7 @@ import { Route as AuthenticatedInboxRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedGroupsRouteImport } from './routes/_authenticated/groups'
 import { Route as AuthenticatedErrorsRouteImport } from './routes/_authenticated/errors'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedContentManagerRouteImport } from './routes/_authenticated/content-manager'
 import { Route as AuthenticatedContentRouteImport } from './routes/_authenticated/content'
 import { Route as AuthenticatedCalendarRouteImport } from './routes/_authenticated/calendar'
 import { Route as AuthenticatedAutopilotRouteImport } from './routes/_authenticated/autopilot'
@@ -32,6 +33,7 @@ import { Route as AuthenticatedApprovalsRouteImport } from './routes/_authentica
 import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authenticated/analytics'
 import { Route as ApiPublicMetaWebhookRouteImport } from './routes/api.public.meta.webhook'
 import { Route as ApiPublicHooksPublishScheduledRouteImport } from './routes/api.public.hooks.publish-scheduled'
+import { Route as ApiPublicHooksContentWorkerRouteImport } from './routes/api.public.hooks.content-worker'
 import { Route as ApiPublicHooksAutopilotRunRouteImport } from './routes/api.public.hooks.autopilot-run'
 
 const TermsRoute = TermsRouteImport.update({
@@ -108,6 +110,12 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedContentManagerRoute =
+  AuthenticatedContentManagerRouteImport.update({
+    id: '/content-manager',
+    path: '/content-manager',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedContentRoute = AuthenticatedContentRouteImport.update({
   id: '/content',
   path: '/content',
@@ -149,6 +157,12 @@ const ApiPublicHooksPublishScheduledRoute =
     path: '/api/public/hooks/publish-scheduled',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksContentWorkerRoute =
+  ApiPublicHooksContentWorkerRouteImport.update({
+    id: '/api/public/hooks/content-worker',
+    path: '/api/public/hooks/content-worker',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksAutopilotRunRoute =
   ApiPublicHooksAutopilotRunRouteImport.update({
     id: '/api/public/hooks/autopilot-run',
@@ -168,6 +182,7 @@ export interface FileRoutesByFullPath {
   '/autopilot': typeof AuthenticatedAutopilotRoute
   '/calendar': typeof AuthenticatedCalendarRoute
   '/content': typeof AuthenticatedContentRoute
+  '/content-manager': typeof AuthenticatedContentManagerRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/errors': typeof AuthenticatedErrorsRoute
   '/groups': typeof AuthenticatedGroupsRoute
@@ -178,6 +193,7 @@ export interface FileRoutesByFullPath {
   '/trends': typeof AuthenticatedTrendsRoute
   '/invite/$token': typeof InviteTokenRoute
   '/api/public/hooks/autopilot-run': typeof ApiPublicHooksAutopilotRunRoute
+  '/api/public/hooks/content-worker': typeof ApiPublicHooksContentWorkerRoute
   '/api/public/hooks/publish-scheduled': typeof ApiPublicHooksPublishScheduledRoute
   '/api/public/meta/webhook': typeof ApiPublicMetaWebhookRoute
 }
@@ -193,6 +209,7 @@ export interface FileRoutesByTo {
   '/autopilot': typeof AuthenticatedAutopilotRoute
   '/calendar': typeof AuthenticatedCalendarRoute
   '/content': typeof AuthenticatedContentRoute
+  '/content-manager': typeof AuthenticatedContentManagerRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/errors': typeof AuthenticatedErrorsRoute
   '/groups': typeof AuthenticatedGroupsRoute
@@ -203,6 +220,7 @@ export interface FileRoutesByTo {
   '/trends': typeof AuthenticatedTrendsRoute
   '/invite/$token': typeof InviteTokenRoute
   '/api/public/hooks/autopilot-run': typeof ApiPublicHooksAutopilotRunRoute
+  '/api/public/hooks/content-worker': typeof ApiPublicHooksContentWorkerRoute
   '/api/public/hooks/publish-scheduled': typeof ApiPublicHooksPublishScheduledRoute
   '/api/public/meta/webhook': typeof ApiPublicMetaWebhookRoute
 }
@@ -220,6 +238,7 @@ export interface FileRoutesById {
   '/_authenticated/autopilot': typeof AuthenticatedAutopilotRoute
   '/_authenticated/calendar': typeof AuthenticatedCalendarRoute
   '/_authenticated/content': typeof AuthenticatedContentRoute
+  '/_authenticated/content-manager': typeof AuthenticatedContentManagerRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/errors': typeof AuthenticatedErrorsRoute
   '/_authenticated/groups': typeof AuthenticatedGroupsRoute
@@ -230,6 +249,7 @@ export interface FileRoutesById {
   '/_authenticated/trends': typeof AuthenticatedTrendsRoute
   '/invite/$token': typeof InviteTokenRoute
   '/api/public/hooks/autopilot-run': typeof ApiPublicHooksAutopilotRunRoute
+  '/api/public/hooks/content-worker': typeof ApiPublicHooksContentWorkerRoute
   '/api/public/hooks/publish-scheduled': typeof ApiPublicHooksPublishScheduledRoute
   '/api/public/meta/webhook': typeof ApiPublicMetaWebhookRoute
 }
@@ -247,6 +267,7 @@ export interface FileRouteTypes {
     | '/autopilot'
     | '/calendar'
     | '/content'
+    | '/content-manager'
     | '/dashboard'
     | '/errors'
     | '/groups'
@@ -257,6 +278,7 @@ export interface FileRouteTypes {
     | '/trends'
     | '/invite/$token'
     | '/api/public/hooks/autopilot-run'
+    | '/api/public/hooks/content-worker'
     | '/api/public/hooks/publish-scheduled'
     | '/api/public/meta/webhook'
   fileRoutesByTo: FileRoutesByTo
@@ -272,6 +294,7 @@ export interface FileRouteTypes {
     | '/autopilot'
     | '/calendar'
     | '/content'
+    | '/content-manager'
     | '/dashboard'
     | '/errors'
     | '/groups'
@@ -282,6 +305,7 @@ export interface FileRouteTypes {
     | '/trends'
     | '/invite/$token'
     | '/api/public/hooks/autopilot-run'
+    | '/api/public/hooks/content-worker'
     | '/api/public/hooks/publish-scheduled'
     | '/api/public/meta/webhook'
   id:
@@ -298,6 +322,7 @@ export interface FileRouteTypes {
     | '/_authenticated/autopilot'
     | '/_authenticated/calendar'
     | '/_authenticated/content'
+    | '/_authenticated/content-manager'
     | '/_authenticated/dashboard'
     | '/_authenticated/errors'
     | '/_authenticated/groups'
@@ -308,6 +333,7 @@ export interface FileRouteTypes {
     | '/_authenticated/trends'
     | '/invite/$token'
     | '/api/public/hooks/autopilot-run'
+    | '/api/public/hooks/content-worker'
     | '/api/public/hooks/publish-scheduled'
     | '/api/public/meta/webhook'
   fileRoutesById: FileRoutesById
@@ -321,6 +347,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   InviteTokenRoute: typeof InviteTokenRoute
   ApiPublicHooksAutopilotRunRoute: typeof ApiPublicHooksAutopilotRunRoute
+  ApiPublicHooksContentWorkerRoute: typeof ApiPublicHooksContentWorkerRoute
   ApiPublicHooksPublishScheduledRoute: typeof ApiPublicHooksPublishScheduledRoute
   ApiPublicMetaWebhookRoute: typeof ApiPublicMetaWebhookRoute
 }
@@ -432,6 +459,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/content-manager': {
+      id: '/_authenticated/content-manager'
+      path: '/content-manager'
+      fullPath: '/content-manager'
+      preLoaderRoute: typeof AuthenticatedContentManagerRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/content': {
       id: '/_authenticated/content'
       path: '/content'
@@ -488,6 +522,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksPublishScheduledRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/content-worker': {
+      id: '/api/public/hooks/content-worker'
+      path: '/api/public/hooks/content-worker'
+      fullPath: '/api/public/hooks/content-worker'
+      preLoaderRoute: typeof ApiPublicHooksContentWorkerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/autopilot-run': {
       id: '/api/public/hooks/autopilot-run'
       path: '/api/public/hooks/autopilot-run'
@@ -505,6 +546,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAutopilotRoute: typeof AuthenticatedAutopilotRoute
   AuthenticatedCalendarRoute: typeof AuthenticatedCalendarRoute
   AuthenticatedContentRoute: typeof AuthenticatedContentRoute
+  AuthenticatedContentManagerRoute: typeof AuthenticatedContentManagerRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedErrorsRoute: typeof AuthenticatedErrorsRoute
   AuthenticatedGroupsRoute: typeof AuthenticatedGroupsRoute
@@ -522,6 +564,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAutopilotRoute: AuthenticatedAutopilotRoute,
   AuthenticatedCalendarRoute: AuthenticatedCalendarRoute,
   AuthenticatedContentRoute: AuthenticatedContentRoute,
+  AuthenticatedContentManagerRoute: AuthenticatedContentManagerRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedErrorsRoute: AuthenticatedErrorsRoute,
   AuthenticatedGroupsRoute: AuthenticatedGroupsRoute,
@@ -545,6 +588,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   InviteTokenRoute: InviteTokenRoute,
   ApiPublicHooksAutopilotRunRoute: ApiPublicHooksAutopilotRunRoute,
+  ApiPublicHooksContentWorkerRoute: ApiPublicHooksContentWorkerRoute,
   ApiPublicHooksPublishScheduledRoute: ApiPublicHooksPublishScheduledRoute,
   ApiPublicMetaWebhookRoute: ApiPublicMetaWebhookRoute,
 }

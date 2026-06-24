@@ -215,6 +215,121 @@ export type Database = {
         }
         Relationships: []
       }
+      bulk_operation_items: {
+        Row: {
+          created_at: string
+          error_code: string | null
+          error_message: string | null
+          fb_post_id: string
+          id: string
+          local_post_id: string | null
+          operation_id: string
+          processed_at: string | null
+          retries: number
+          status: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          error_code?: string | null
+          error_message?: string | null
+          fb_post_id: string
+          id?: string
+          local_post_id?: string | null
+          operation_id: string
+          processed_at?: string | null
+          retries?: number
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          error_code?: string | null
+          error_message?: string | null
+          fb_post_id?: string
+          id?: string
+          local_post_id?: string | null
+          operation_id?: string
+          processed_at?: string | null
+          retries?: number
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bulk_operation_items_operation_id_fkey"
+            columns: ["operation_id"]
+            isOneToOne: false
+            referencedRelation: "bulk_operations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bulk_operations: {
+        Row: {
+          created_at: string
+          error: string | null
+          failed: number
+          finished_at: string | null
+          id: string
+          op_type: string
+          page_id: string | null
+          payload: Json
+          processed: number
+          result: Json
+          started_at: string | null
+          status: string
+          succeeded: number
+          total: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          error?: string | null
+          failed?: number
+          finished_at?: string | null
+          id?: string
+          op_type: string
+          page_id?: string | null
+          payload?: Json
+          processed?: number
+          result?: Json
+          started_at?: string | null
+          status?: string
+          succeeded?: number
+          total?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          error?: string | null
+          failed?: number
+          finished_at?: string | null
+          id?: string
+          op_type?: string
+          page_id?: string | null
+          payload?: Json
+          processed?: number
+          result?: Json
+          started_at?: string | null
+          status?: string
+          succeeded?: number
+          total?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bulk_operations_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "pages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chat_messages: {
         Row: {
           content: string
@@ -533,6 +648,136 @@ export type Database = {
           workspace_id?: string | null
         }
         Relationships: []
+      }
+      fb_page_posts: {
+        Row: {
+          caption: string | null
+          comments_count: number
+          created_at: string
+          fb_post_id: string
+          hashtags: string[]
+          id: string
+          impressions: number
+          media_url: string | null
+          page_id: string
+          permalink: string | null
+          post_type: string
+          published_at: string | null
+          raw_insights: Json
+          reach: number
+          reactions: number
+          scheduled_at: string | null
+          shares_count: number
+          status: string
+          synced_at: string
+          thumbnail_url: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          caption?: string | null
+          comments_count?: number
+          created_at?: string
+          fb_post_id: string
+          hashtags?: string[]
+          id?: string
+          impressions?: number
+          media_url?: string | null
+          page_id: string
+          permalink?: string | null
+          post_type?: string
+          published_at?: string | null
+          raw_insights?: Json
+          reach?: number
+          reactions?: number
+          scheduled_at?: string | null
+          shares_count?: number
+          status?: string
+          synced_at?: string
+          thumbnail_url?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          caption?: string | null
+          comments_count?: number
+          created_at?: string
+          fb_post_id?: string
+          hashtags?: string[]
+          id?: string
+          impressions?: number
+          media_url?: string | null
+          page_id?: string
+          permalink?: string | null
+          post_type?: string
+          published_at?: string | null
+          raw_insights?: Json
+          reach?: number
+          reactions?: number
+          scheduled_at?: string | null
+          shares_count?: number
+          status?: string
+          synced_at?: string
+          thumbnail_url?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fb_page_posts_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "pages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fb_post_archive: {
+        Row: {
+          analytics: Json
+          archived_at: string
+          caption: string | null
+          created_at: string
+          fb_post_id: string
+          id: string
+          media_refs: Json
+          page_id: string
+          snapshot: Json
+          user_id: string
+        }
+        Insert: {
+          analytics?: Json
+          archived_at?: string
+          caption?: string | null
+          created_at?: string
+          fb_post_id: string
+          id?: string
+          media_refs?: Json
+          page_id: string
+          snapshot?: Json
+          user_id: string
+        }
+        Update: {
+          analytics?: Json
+          archived_at?: string
+          caption?: string | null
+          created_at?: string
+          fb_post_id?: string
+          id?: string
+          media_refs?: Json
+          page_id?: string
+          snapshot?: Json
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fb_post_archive_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "pages"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       group_post_drafts: {
         Row: {
@@ -1161,6 +1406,8 @@ export type Database = {
         Args: { _user_id: string; _workspace_id: string }
         Returns: boolean
       }
+      show_limit: { Args: never; Returns: number }
+      show_trgm: { Args: { "": string }; Returns: string[] }
     }
     Enums: {
       app_role: "admin" | "member" | "viewer"
