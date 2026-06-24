@@ -32,6 +32,7 @@ import { Route as AuthenticatedApprovalsRouteImport } from './routes/_authentica
 import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authenticated/analytics'
 import { Route as ApiPublicMetaWebhookRouteImport } from './routes/api.public.meta.webhook'
 import { Route as ApiPublicHooksPublishScheduledRouteImport } from './routes/api.public.hooks.publish-scheduled'
+import { Route as ApiPublicHooksContentWorkerRouteImport } from './routes/api.public.hooks.content-worker'
 import { Route as ApiPublicHooksAutopilotRunRouteImport } from './routes/api.public.hooks.autopilot-run'
 
 const TermsRoute = TermsRouteImport.update({
@@ -149,6 +150,12 @@ const ApiPublicHooksPublishScheduledRoute =
     path: '/api/public/hooks/publish-scheduled',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksContentWorkerRoute =
+  ApiPublicHooksContentWorkerRouteImport.update({
+    id: '/api/public/hooks/content-worker',
+    path: '/api/public/hooks/content-worker',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksAutopilotRunRoute =
   ApiPublicHooksAutopilotRunRouteImport.update({
     id: '/api/public/hooks/autopilot-run',
@@ -178,6 +185,7 @@ export interface FileRoutesByFullPath {
   '/trends': typeof AuthenticatedTrendsRoute
   '/invite/$token': typeof InviteTokenRoute
   '/api/public/hooks/autopilot-run': typeof ApiPublicHooksAutopilotRunRoute
+  '/api/public/hooks/content-worker': typeof ApiPublicHooksContentWorkerRoute
   '/api/public/hooks/publish-scheduled': typeof ApiPublicHooksPublishScheduledRoute
   '/api/public/meta/webhook': typeof ApiPublicMetaWebhookRoute
 }
@@ -203,6 +211,7 @@ export interface FileRoutesByTo {
   '/trends': typeof AuthenticatedTrendsRoute
   '/invite/$token': typeof InviteTokenRoute
   '/api/public/hooks/autopilot-run': typeof ApiPublicHooksAutopilotRunRoute
+  '/api/public/hooks/content-worker': typeof ApiPublicHooksContentWorkerRoute
   '/api/public/hooks/publish-scheduled': typeof ApiPublicHooksPublishScheduledRoute
   '/api/public/meta/webhook': typeof ApiPublicMetaWebhookRoute
 }
@@ -230,6 +239,7 @@ export interface FileRoutesById {
   '/_authenticated/trends': typeof AuthenticatedTrendsRoute
   '/invite/$token': typeof InviteTokenRoute
   '/api/public/hooks/autopilot-run': typeof ApiPublicHooksAutopilotRunRoute
+  '/api/public/hooks/content-worker': typeof ApiPublicHooksContentWorkerRoute
   '/api/public/hooks/publish-scheduled': typeof ApiPublicHooksPublishScheduledRoute
   '/api/public/meta/webhook': typeof ApiPublicMetaWebhookRoute
 }
@@ -257,6 +267,7 @@ export interface FileRouteTypes {
     | '/trends'
     | '/invite/$token'
     | '/api/public/hooks/autopilot-run'
+    | '/api/public/hooks/content-worker'
     | '/api/public/hooks/publish-scheduled'
     | '/api/public/meta/webhook'
   fileRoutesByTo: FileRoutesByTo
@@ -282,6 +293,7 @@ export interface FileRouteTypes {
     | '/trends'
     | '/invite/$token'
     | '/api/public/hooks/autopilot-run'
+    | '/api/public/hooks/content-worker'
     | '/api/public/hooks/publish-scheduled'
     | '/api/public/meta/webhook'
   id:
@@ -308,6 +320,7 @@ export interface FileRouteTypes {
     | '/_authenticated/trends'
     | '/invite/$token'
     | '/api/public/hooks/autopilot-run'
+    | '/api/public/hooks/content-worker'
     | '/api/public/hooks/publish-scheduled'
     | '/api/public/meta/webhook'
   fileRoutesById: FileRoutesById
@@ -321,6 +334,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   InviteTokenRoute: typeof InviteTokenRoute
   ApiPublicHooksAutopilotRunRoute: typeof ApiPublicHooksAutopilotRunRoute
+  ApiPublicHooksContentWorkerRoute: typeof ApiPublicHooksContentWorkerRoute
   ApiPublicHooksPublishScheduledRoute: typeof ApiPublicHooksPublishScheduledRoute
   ApiPublicMetaWebhookRoute: typeof ApiPublicMetaWebhookRoute
 }
@@ -488,6 +502,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksPublishScheduledRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/content-worker': {
+      id: '/api/public/hooks/content-worker'
+      path: '/api/public/hooks/content-worker'
+      fullPath: '/api/public/hooks/content-worker'
+      preLoaderRoute: typeof ApiPublicHooksContentWorkerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/autopilot-run': {
       id: '/api/public/hooks/autopilot-run'
       path: '/api/public/hooks/autopilot-run'
@@ -545,6 +566,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   InviteTokenRoute: InviteTokenRoute,
   ApiPublicHooksAutopilotRunRoute: ApiPublicHooksAutopilotRunRoute,
+  ApiPublicHooksContentWorkerRoute: ApiPublicHooksContentWorkerRoute,
   ApiPublicHooksPublishScheduledRoute: ApiPublicHooksPublishScheduledRoute,
   ApiPublicMetaWebhookRoute: ApiPublicMetaWebhookRoute,
 }
