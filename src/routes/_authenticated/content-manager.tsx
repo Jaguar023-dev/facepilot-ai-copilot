@@ -50,7 +50,7 @@ import {
   CheckCircle2,
   XCircle,
 } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import {
   syncPagePosts,
   startBulkOperation,
