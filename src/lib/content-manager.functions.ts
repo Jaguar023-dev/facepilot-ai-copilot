@@ -174,13 +174,15 @@ export const syncPagePosts = createServerFn({ method: "POST" })
           shares_count: item.shares?.count ?? 0,
           reach: Number(reach) || 0,
           impressions: Number(impressions) || 0,
-          raw_insights: { insights, attachments: item.attachments } as Record<string, unknown>,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          raw_insights: { insights, attachments: item.attachments } as any,
           hashtags,
           synced_at: new Date().toISOString(),
         };
         const { error: upErr } = await admin
           .from("fb_page_posts")
-          .upsert(row, { onConflict: "page_id,fb_post_id" });
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          .upsert(row as any, { onConflict: "page_id,fb_post_id" });
         if (upErr) errors.push(upErr.message);
         else upserted += 1;
         fetched += 1;
