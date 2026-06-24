@@ -36,7 +36,8 @@ async function audit(opts: {
     page_id: opts.page_id ?? null,
     event_type: opts.event_type,
     description: opts.description ?? null,
-    metadata: opts.metadata ?? {},
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    metadata: (opts.metadata ?? {}) as any,
   });
 }
 
