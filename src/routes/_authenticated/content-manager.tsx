@@ -133,7 +133,7 @@ function rangeStart(r: DateRange): Date | null {
 
 function ContentManagerPage() {
   const { activePage } = useActivePage();
-  const { toast } = useToast();
+  
   const qc = useQueryClient();
 
   const [dateRange, setDateRange] = useState<DateRange>("30d");
@@ -232,7 +232,7 @@ function ContentManagerPage() {
       toast({ title: "Synced", description: `Pulled ${r.fetched} posts (${r.upserted} updated)` });
       qc.invalidateQueries({ queryKey: ["fb_page_posts"] });
     },
-    onError: (e: Error) => toast({ title: "Sync failed", description: e.message, variant: "destructive" }),
+    onError: (e: Error) => toast.error("Sync failed", { description: e.message }),
   });
 
   // Auto sync on page change
@@ -330,7 +330,7 @@ function ContentManagerPage() {
       setAnalysis(r);
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : String(e);
-      toast({ title: "Analysis failed", description: msg, variant: "destructive" });
+      toast.error("Analysis failed", { description: msg });
     }
   };
 
@@ -340,12 +340,12 @@ function ContentManagerPage() {
       await editFn({
         data: { pageId: activePage.id, fbPostId: editPost.fb_post_id, caption: editCaption },
       });
-      toast({ title: "Post updated" });
+      toast("Post updated");
       setEditPost(null);
       qc.invalidateQueries({ queryKey: ["fb_page_posts"] });
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : String(e);
-      toast({ title: "Edit failed", description: msg, variant: "destructive" });
+      toast.error("Edit failed", { description: msg });
     }
   };
 
@@ -353,11 +353,11 @@ function ContentManagerPage() {
     if (!activePage) return;
     try {
       await dupFn({ data: { pageId: activePage.id, fbPostId } });
-      toast({ title: "Reposted" });
+      toast("Reposted");
       qc.invalidateQueries({ queryKey: ["fb_page_posts"] });
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : String(e);
-      toast({ title: "Duplicate failed", description: msg, variant: "destructive" });
+      toast.error("Duplicate failed", { description: msg });
     }
   };
 
