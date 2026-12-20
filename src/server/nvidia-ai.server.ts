@@ -1,4 +1,6 @@
 // Shared NVIDIA AI helper — server-only.
+// Both selected models use NVIDIA's OpenAI-compatible hosted endpoint and
+// the same server-side credential. Never expose this module to browser code.
 const NVIDIA_API_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
 
 export const NVIDIA_MODELS = {
@@ -10,6 +12,7 @@ export type NvidiaModel = (typeof NVIDIA_MODELS)[keyof typeof NVIDIA_MODELS];
 
 interface NvidiaMessage {
   role: "system" | "user" | "assistant";
+  // Array content preserves OpenAI-compatible multimodal parts, including image_url.
   content: string | Array<Record<string, unknown>>;
 }
 
@@ -20,38 +23,57 @@ interface NvidiaAIOptions {
   maxTokens?: number;
 }
 
-const AI_REQUEST_TIMEOUT_MS = 60_000;
+const AI_REQUEST_TIMEOUT_MS = 120_000;
 
 function getSharedApiKey(): string {
-  // One NVIDIA account credential is shared by both model endpoints.
   const apiKey = process.env.NVIDIA_API_KEY;
   if (!apiKey) {
     throw new Error(
-      "NVIDIA_API_KEY is not configured. Configure one NVIDIA API key for both FACEPILOT models.",
+      "NVIDIA_API_KEY is not configured. Add the shared NVIDIA credential to the FACEPILOT server environment.",
     );
   }
   return apiKey;
+}
+
+function extractText(content: unknown): string {
+  if (typeof content === "string") return content;
+  if (!Array.isArray(content)) return "";
+  return content
+    .filter(
+      (part: unknown) =>
+        typeof part === "object" &&
+        part !== null &&
+        "text" in part,
+    )
+    .map((part: { text?: unknown }) => part.text)
+    .filter((part: unknown): part is string => typeof part === "string")
+    .join("\n");
 }
 
 export async function callNvidiaAI(opts: NvidiaAIOptions): Promise<string> {
   const model = opts.model ?? NVIDIA_MODELS.nemotron;
   const apiKey = getSharedApiKey();
   const isNemotron = model === NVIDIA_MODELS.nemotron;
+
   const body: Record<string, unknown> = {
     model,
     messages: opts.messages,
-    max_tokens: opts.maxTokens ?? (isNemotron ? 2048 : 4096),
+    max_tokens: opts.maxTokens ?? (isNemotron ? 1024 : 16384),
     temperature: 1,
     top_p: 0.95,
     seed: isNemotron ? 42 : 0,
-    stream: false,
+    stream: true,
+    parallel_tool_calls: isNemotron,
   };
+
   if (isNemotron) {
     body.chat_template_kwargs = { enable_thinking: true };
+    body.skip_special_tokens = false;
   }
   if (opts.jsonMode) {
     body.response_format = { type: "json_object" };
   }
+
   return requestChatCompletion(apiKey, body, model);
 }
 
@@ -75,7 +97,6 @@ export async function callNvidiaCollaborativeAI(
   }
 
   if (!nemotronDraft) {
-    // Degraded mode: MiniMax handles the original task on its own.
     return callNvidiaAI({
       ...opts,
       model: NVIDIA_MODELS.minimax,
@@ -106,7 +127,6 @@ export async function callNvidiaCollaborativeAI(
     });
   } catch (error) {
     console.error("FACEPILOT MiniMax review unavailable; using Nemotron draft:", error);
-    // Degraded mode: keep the completed Nemotron result if review fails.
     return nemotronDraft;
   }
 }
@@ -125,7 +145,7 @@ async function requestChatCompletion(
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
-        Accept: "application/json",
+        Accept: "text/event-stream",
       },
       body: JSON.stringify(body),
       signal: controller.signal,
@@ -143,21 +163,75 @@ async function requestChatCompletion(
       throw new Error(`NVIDIA request failed (${response.status}) for ${label}.`);
     }
 
-    const json = await response.json();
-    const content = json.choices?.[0]?.message?.content;
-    if (typeof content === "string" && content.trim()) return content;
-    if (Array.isArray(content)) {
-      const text = content
-        .filter(
-          (part: unknown) =>
-            typeof part === "object" && part !== null && "text" in part,
-        )
-        .map((part: { text?: unknown }) => part.text)
-        .filter((part: unknown): part is string => typeof part === "string")
-        .join("\n");
-      if (text.trim()) return text;
+    const contentType = response.headers.get("content-type") ?? "";
+    // Accept a normal JSON response too, so the adapter remains compatible
+    // with gateways that ignore stream=true and return a completed response.
+    if (contentType.includes("application/json")) {
+      const json = await response.json();
+      const content = extractText(json.choices?.[0]?.message?.content);
+      if (content.trim()) return content;
+      throw new Error(`NVIDIA ${label} returned an empty response.`);
     }
-    throw new Error(`NVIDIA ${label} returned an empty response.`);
+
+    if (!response.body) {
+      throw new Error(`NVIDIA ${label} returned no response stream.`);
+    }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let answer = "";
+    let streamError: string | undefined;
+
+    const processEvent = (event: string) => {
+      const data = event
+        .split("\n")
+        .filter((line) => line.startsWith("data:"))
+        .map((line) => line.slice(5).trim())
+        .join("\n");
+      if (!data || data === "[DONE]") return;
+
+      let payload: any;
+      try {
+        payload = JSON.parse(data);
+      } catch {
+        return;
+      }
+      if (payload.error) {
+        streamError =
+          typeof payload.error === "string"
+            ? payload.error
+            : payload.error.message ?? "Unknown NVIDIA streaming error";
+        return;
+      }
+
+      const delta = payload.choices?.[0]?.delta?.content;
+      const message = payload.choices?.[0]?.message?.content;
+      const piece = extractText(delta ?? message);
+      if (piece) answer += piece;
+    };
+
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, "\n");
+        let boundary = buffer.indexOf("\n\n");
+        while (boundary !== -1) {
+          processEvent(buffer.slice(0, boundary));
+          buffer = buffer.slice(boundary + 2);
+          boundary = buffer.indexOf("\n\n");
+        }
+      }
+      buffer += decoder.decode();
+      if (buffer.trim()) processEvent(buffer);
+    } finally {
+      reader.releaseLock();
+    }
+
+    if (streamError) throw new Error(`NVIDIA ${label} stream failed: ${streamError}`);
+    if (answer.trim()) return answer;
+    throw new Error(`NVIDIA ${label} returned an empty streamed response.`);
   } catch (error) {
     if (error instanceof Error && error.name === "AbortError") {
       throw new Error(`NVIDIA ${label} request timed out.`);
