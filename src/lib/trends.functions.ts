@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { callNvidiaAI } from "@/server/nvidia-ai.server";
+import { callNvidiaAI, NVIDIA_MODELS } from "@/server/nvidia-ai.server";
 
 export const discoverTrends = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -26,6 +26,7 @@ export const discoverTrends = createServerFn({ method: "POST" })
     const ctx = (pages ?? []).map((p) => `- ${p.name}${p.category ? ` (${p.category})` : ""}`).join("\n");
 
     const raw = await callNvidiaAI({
+      model: NVIDIA_MODELS.nemotron,
       messages: [
         {
           role: "system",
