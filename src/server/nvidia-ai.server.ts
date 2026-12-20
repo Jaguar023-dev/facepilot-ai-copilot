@@ -1,5 +1,5 @@
 // NVIDIA AI helper — server-only.
-// Each selected NVIDIA model has its own server-side credential.
+// Each selected NVIDIA model has its own server-side Bearer authorization token.
 // Never expose this module or its credentials to browser code.
 const NVIDIA_API_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
 
@@ -25,18 +25,18 @@ interface NvidiaAIOptions {
 
 const AI_REQUEST_TIMEOUT_MS = 120_000;
 
-function getModelApiKey(model: NvidiaModel): string {
+function getModelBearerToken(model: NvidiaModel): string {
   const variable =
     model === NVIDIA_MODELS.nemotron
-      ? "NVIDIA_NEMOTRON_API_KEY"
-      : "NVIDIA_MINIMAX_API_KEY";
-  const apiKey = process.env[variable];
-  if (!apiKey) {
+      ? "NVIDIA_NEMOTRON_BEARER_TOKEN"
+      : "NVIDIA_MINIMAX_BEARER_TOKEN";
+  const bearerToken = process.env[variable];
+  if (!bearerToken) {
     throw new Error(
       `${variable} is not configured. Add this model's NVIDIA credential to the FACEPILOT server environment.`,
     );
   }
-  return apiKey;
+  return bearerToken;
 }
 
 function extractText(content: unknown): string {
@@ -56,7 +56,7 @@ function extractText(content: unknown): string {
 
 export async function callNvidiaAI(opts: NvidiaAIOptions): Promise<string> {
   const model = opts.model ?? NVIDIA_MODELS.nemotron;
-  const apiKey = getModelApiKey(model);
+  const bearerToken = getModelBearerToken(model);
   const isNemotron = model === NVIDIA_MODELS.nemotron;
 
   const body: Record<string, unknown> = {
@@ -78,7 +78,7 @@ export async function callNvidiaAI(opts: NvidiaAIOptions): Promise<string> {
     body.response_format = { type: "json_object" };
   }
 
-  return requestChatCompletion(apiKey, body, model);
+  return requestChatCompletion(bearerToken, body, model);
 }
 
 /**
@@ -136,7 +136,7 @@ export async function callNvidiaCollaborativeAI(
 }
 
 async function requestChatCompletion(
-  apiKey: string,
+  bearerToken: string,
   body: Record<string, unknown>,
   label: string,
 ): Promise<string> {
@@ -147,7 +147,7 @@ async function requestChatCompletion(
     const response = await fetch(NVIDIA_API_URL, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${apiKey}`,
+        Authorization: `Bearer ${bearerToken}`,
         "Content-Type": "application/json",
         Accept: "text/event-stream",
       },
