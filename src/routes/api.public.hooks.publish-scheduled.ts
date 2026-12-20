@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { authorizeCron } from "@/server/cron-auth.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import {
   getMetaCredsForWorkspace,
@@ -7,11 +8,13 @@ import {
 } from "@/server/meta.helpers";
 
 // Cron-triggered route: publishes posts whose scheduled_for <= now and status = 'scheduled'.
-// Called by pg_cron every minute. No auth required (public hook), but we keep work small.
+// Called by pg_cron every minute; requires the private CRON_SECRET bearer token.
 export const Route = createFileRoute("/api/public/hooks/publish-scheduled")({
   server: {
     handlers: {
-      POST: async () => {
+      POST: async ({ request }) => {
+        const unauthorized = authorizeCron(request);
+        if (unauthorized) return unauthorized;
         const now = new Date().toISOString();
         const { data: due, error } = await supabaseAdmin
           .from("posts")

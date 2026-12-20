@@ -24,13 +24,7 @@ CREATE POLICY "Users insert page trends"
     )
   );
 
-ALTER TABLE IF EXISTS realtime.messages ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Deny all realtime broadcast" ON realtime.messages;
-CREATE POLICY "Deny all realtime broadcast"
-  ON realtime.messages FOR SELECT
-  TO authenticated, anon
-  USING (false);
-
+-- Supabase-managed realtime.messages is not owner-modifiable from this project migration; leave its managed RLS unchanged.
 DROP POLICY IF EXISTS "Only admins insert roles" ON public.user_roles;
 CREATE POLICY "Only admins insert roles"
   ON public.user_roles AS RESTRICTIVE FOR INSERT

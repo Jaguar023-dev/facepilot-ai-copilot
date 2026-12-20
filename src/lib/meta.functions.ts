@@ -347,35 +347,22 @@ export const scanBrandVoice = createServerFn({ method: "POST" })
       .slice(0, 25)
       .join("\n---\n");
 
-    const LOVABLE_API_KEY = process.env.LOVABLE_API_KEY;
-    if (!LOVABLE_API_KEY) throw new Error("AI gateway not configured");
-
-    const aiRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
-        messages: [
-          {
-            role: "system",
-            content:
-              "You analyze a Facebook Page's brand voice. Respond as JSON with keys: tone (string), top_themes (string[]), audience_profile (object with age_range, interests[], values[]), brand_voice (object with adjectives[], do[], dont[]), language (BCP47), summary (string). Be concise.",
-          },
-          {
-            role: "user",
-            content: `Page name: ${page.name}\nCategory: ${page.category ?? "n/a"}\n\nRecent posts:\n${sample || "(no recent posts)"}`,
-          },
-        ],
-        response_format: { type: "json_object" },
-      }),
+    const { callNvidiaAI } = await import("@/server/nvidia-ai.server");
+    const raw = await callNvidiaAI({
+      model: "meta/llama-3.3-70b-instruct",
+      messages: [
+        {
+          role: "system",
+          content: "You analyze a Facebook Page's brand voice. Respond as JSON with keys: tone (string), top_themes (string[]), audience_profile (object with age_range, interests[], values[]), brand_voice (object with adjectives[], do[], dont[]), language (BCP47), summary (string). Be concise.",
+        },
+        {
+          role: "user",
+          content: `Page name: ${page.name}\nCategory: ${page.category ?? "n/a"}\n\nRecent posts:\n${sample || "(no recent posts)"}`,
+        },
+      ],
+      jsonMode: true,
+      maxTokens: 1200,
     });
-
-    if (!aiRes.ok) {
-      const t = await aiRes.text();
-      throw new Error(`AI scan failed (${aiRes.status}): ${t.slice(0, 200)}`);
-    }
-    const aiJson = await aiRes.json();
-    const raw = aiJson.choices?.[0]?.message?.content ?? "{}";
     let parsed: Record<string, unknown> = {};
     try {
       parsed = JSON.parse(raw);
@@ -421,9 +408,6 @@ export const triageItem = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabaseAdmin, helpers: { getMetaCredsForWorkspace, fetchManagedPages, publishPagePost, fetchRecentPagePosts, replyToFbComment, setFbCommentHidden, deleteFbComment, sendPageMessage, generateCaptionImage } } = await loadServerDeps();
     const userId = context.userId;
-    const LOVABLE_API_KEY = process.env.LOVABLE_API_KEY;
-    if (!LOVABLE_API_KEY) throw new Error("AI gateway not configured");
-
     const table = data.kind === "comment" ? "comments" : "messages";
     const { data: row } = await supabaseAdmin.from(table).select("*").eq("id", data.id).maybeSingle();
     if (!row) throw new Error("Not found");
@@ -435,28 +419,24 @@ export const triageItem = createServerFn({ method: "POST" })
       .maybeSingle();
     if (!page || page.user_id !== userId) throw new Error("Forbidden");
 
-    const aiRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
-        messages: [
-          {
-            role: "system",
-            content:
-              "You triage Facebook Page interactions. Reply as JSON with keys: sentiment (positive|neutral|negative|mixed), intent (string short label), urgency (low|normal|high), risk (low|medium|high), language (BCP47), needs_human (boolean), draft_reply (string, on-brand, polite, in same language as input).",
-          },
-          {
-            role: "user",
-            content: `Page: ${page.name}\nKind: ${data.kind}\nText: ${row.content}`,
-          },
-        ],
-        response_format: { type: "json_object" },
-      }),
+    const { callNvidiaAI } = await import("@/server/nvidia-ai.server");
+    const raw = await callNvidiaAI({
+      model: "meta/llama-3.3-70b-instruct",
+      messages: [
+        {
+          role: "system",
+          content:
+            "You triage Facebook Page interactions. Reply as JSON with keys: sentiment (positive|neutral|negative|mixed), intent (string short label), urgency (low|normal|high), risk (low|medium|high), language (BCP47), needs_human (boolean), draft_reply (string, on-brand, polite, in same language as input).",
+        },
+        {
+          role: "user",
+          content: `Page: ${page.name}\nKind: ${data.kind}\nText: ${row.content}`,
+        },
+      ],
+      jsonMode: true,
+      maxTokens: 900,
     });
-    if (!aiRes.ok) throw new Error(`AI triage failed (${aiRes.status})`);
-    const aiJson = await aiRes.json();
-    const parsed = JSON.parse(aiJson.choices?.[0]?.message?.content ?? "{}") as {
+    const parsed = JSON.parse(raw) as {
       sentiment?: string;
       intent?: string;
       urgency?: string;

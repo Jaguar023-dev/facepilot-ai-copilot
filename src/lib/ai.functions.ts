@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { callNvidiaAI } from "@/server/nvidia-ai.server";
+import { callNvidiaCollaborativeAI } from "@/server/nvidia-ai.server";
 
 const draftSchema = z.object({
   topic: z.string().min(1).max(2000),
@@ -15,7 +15,8 @@ export const draftPost = createServerFn({ method: "POST" })
 
     const userPrompt = `Topic: ${data.topic}\nTone: ${data.tone}\nLanguage: ${data.language}\n\nDraft a single Facebook post.`;
 
-    const raw = await callNvidiaAI({
+    const raw = await callNvidiaCollaborativeAI({
+      jsonMode: true,
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: userPrompt },
