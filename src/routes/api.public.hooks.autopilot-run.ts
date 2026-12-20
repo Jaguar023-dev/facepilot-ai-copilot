@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { authorizeCron } from "@/server/cron-auth.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { getMetaCredsForWorkspace, publishPagePost, generateCaptionImage } from "@/server/meta.helpers";
-import { callNvidiaAI } from "@/server/nvidia-ai.server";
+import { callNvidiaAI, NVIDIA_MODELS } from "@/server/nvidia-ai.server";
 
 // Cron-triggered: finds autopilot configs whose next_run_at <= now,
 // generates AI content via NVIDIA and publishes it to the connected Facebook Page,
@@ -43,6 +43,7 @@ export const Route = createFileRoute("/api/public/hooks/autopilot-run")({
 
             // 1. Generate post content with NVIDIA AI
             const raw = await callNvidiaAI({
+              model: NVIDIA_MODELS.nemotron,
               messages: [
                 {
                   role: "system",
