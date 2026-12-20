@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { callNvidiaAI, NVIDIA_MODELS } from "@/server/nvidia-ai.server";
+import { callNvidiaCollaborativeAI } from "@/server/nvidia-ai.server";
 
 const SITE_KNOWLEDGE = `You are FACEPILOT AI Assistant — an intelligent, friendly helper embedded in the FACEPILOT AI platform. You know everything about the site and help new users navigate its features.
 
@@ -128,7 +128,7 @@ export const sendChatMessage = createServerFn({ method: "POST" })
     ];
 
     // Call NVIDIA AI
-    const aiResponse = await callNvidiaAI({ model: NVIDIA_MODELS.minimax, messages, maxTokens: 1024 });
+    const aiResponse = await callNvidiaCollaborativeAI({ messages, maxTokens: 1024 });
 
     // Save assistant response
     await supabase.from("chat_messages").insert({
