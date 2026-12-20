@@ -116,30 +116,17 @@ export const generateAutoReply = createServerFn({ method: "POST" })
       history = (row?.turns as ConversationTurn[] | null) ?? [];
     }
 
-    const LOVABLE_API_KEY = process.env.LOVABLE_API_KEY;
-    if (!LOVABLE_API_KEY) throw new Error("AI gateway not configured");
-
-    const messages = [
-      { role: "system", content: `${SYSTEM}\n\nPage: ${page.name}` },
+    const messages: Array<{ role: "system" | "user" | "assistant"; content: string }> = [
+      { role: "system", content: `${SYSTEM}\\n\\nPage: ${page.name}` },
       ...history.map((t) => ({ role: t.role, content: t.content })),
       {
         role: "user",
-        content: `[${data.kind} from ${data.authorName ?? "user"}]\n${data.text}`,
+        content: `[${data.kind} from ${data.authorName ?? "user"}]\\n${data.text}`,
       },
     ];
-
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
-        messages,
-        response_format: { type: "json_object" },
-      }),
-    });
-    if (!res.ok) throw new Error(`AI auto-reply failed (${res.status})`);
-    const json = await res.json();
-    const parsed = JSON.parse(json.choices?.[0]?.message?.content ?? "{}") as {
+    const { callNvidiaAI } = await import("@/server/nvidia-ai.server");
+    const response = await callNvidiaAI({ messages, jsonMode: true, maxTokens: 512 });
+    const parsed = JSON.parse(response) as {
       skip?: boolean;
       reason?: string;
       reply?: string;
