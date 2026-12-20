@@ -567,7 +567,7 @@ export const duplicatePagePost = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-// AI analyze selected posts (Lovable AI Gateway).
+// AI analysis uses the configured NVIDIA provider.
 export const analyzePosts = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) =>
