@@ -587,24 +587,18 @@ export const analyzePosts = createServerFn({ method: "POST" })
       .eq("page_id", page.id)
       .in("fb_post_id", data.fbPostIds);
 
-    const apiKey = process.env.LOVABLE_API_KEY;
-    if (!apiKey) throw new Error("LOVABLE_API_KEY missing");
-    const prompt = `Analyze these ${posts?.length ?? 0} Facebook Page posts and return JSON with keys: top_topics (string[]), best_posting_times (string[]), audience_interests (string[]), engagement_patterns (string), viral_indicators (string[]). Posts:\n${JSON.stringify(posts ?? []).slice(0, 12000)}`;
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
-        messages: [
-          { role: "system", content: "You are a social media analytics expert. Return ONLY valid JSON." },
-          { role: "user", content: prompt },
-        ],
-      }),
+    const prompt = `Analyze these ${posts?.length ?? 0} Facebook Page posts and return JSON with keys: top_topics (string[]), best_posting_times (string[]), audience_interests (string[]), engagement_patterns (string), viral_indicators (string[]). Posts:\\n${JSON.stringify(posts ?? []).slice(0, 12000)}`;
+    const { callNvidiaAI } = await import("@/server/nvidia-ai.server");
+    const response = await callNvidiaAI({
+      model: "meta/llama-3.3-70b-instruct",
+      messages: [
+        { role: "system", content: "You are a social media analytics expert. Return ONLY valid JSON." },
+        { role: "user", content: prompt },
+      ],
+      jsonMode: true,
+      maxTokens: 1200,
     });
-    if (!res.ok) throw new Error(`AI gateway ${res.status}`);
-    const json = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
-    const text = json.choices?.[0]?.message?.content ?? "{}";
-    const cleaned = text.replace(/^```json\s*|```\s*$/g, "").trim();
+    const text = response;
     let parsed: Record<string, unknown> = {};
     try {
       parsed = JSON.parse(cleaned);
