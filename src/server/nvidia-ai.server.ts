@@ -1,6 +1,6 @@
-// Shared NVIDIA AI helper — server-only.
-// Both selected models use NVIDIA's OpenAI-compatible hosted endpoint and
-// the same server-side credential. Never expose this module to browser code.
+// NVIDIA AI helper — server-only.
+// Each selected NVIDIA model has its own server-side credential.
+// Never expose this module or its credentials to browser code.
 const NVIDIA_API_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
 
 export const NVIDIA_MODELS = {
@@ -25,11 +25,15 @@ interface NvidiaAIOptions {
 
 const AI_REQUEST_TIMEOUT_MS = 120_000;
 
-function getSharedApiKey(): string {
-  const apiKey = process.env.NVIDIA_API_KEY;
+function getModelApiKey(model: NvidiaModel): string {
+  const variable =
+    model === NVIDIA_MODELS.nemotron
+      ? "NVIDIA_NEMOTRON_API_KEY"
+      : "NVIDIA_MINIMAX_API_KEY";
+  const apiKey = process.env[variable];
   if (!apiKey) {
     throw new Error(
-      "NVIDIA_API_KEY is not configured. Add the shared NVIDIA credential to the FACEPILOT server environment.",
+      `${variable} is not configured. Add this model's NVIDIA credential to the FACEPILOT server environment.`,
     );
   }
   return apiKey;
@@ -52,7 +56,7 @@ function extractText(content: unknown): string {
 
 export async function callNvidiaAI(opts: NvidiaAIOptions): Promise<string> {
   const model = opts.model ?? NVIDIA_MODELS.nemotron;
-  const apiKey = getSharedApiKey();
+  const apiKey = getModelApiKey(model);
   const isNemotron = model === NVIDIA_MODELS.nemotron;
 
   const body: Record<string, unknown> = {
