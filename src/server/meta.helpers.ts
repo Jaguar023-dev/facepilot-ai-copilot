@@ -210,39 +210,10 @@ export async function fetchManagedPages(creds: MetaCreds, userToken: string): Pr
   return json.data ?? [];
 }
 
-// Generate a caption-matched image via Lovable AI Gateway (Gemini Nano-Banana).
-// Returns a PNG Blob, or null if generation is unavailable / fails (caller falls back to text-only).
-export async function generateCaptionImage(caption: string): Promise<Blob | null> {
-  const key = process.env.LOVABLE_API_KEY;
-  if (!key) return null;
-  try {
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/images/generations", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash-image",
-        messages: [
-          {
-            role: "user",
-            content: `Create a vibrant, scroll-stopping, photorealistic social media image that visually matches this Facebook post. No text, no logos, no watermarks. Square 1:1 composition, clear focal subject, balanced lighting, lifestyle/editorial feel.\n\nPost caption:\n${caption}`,
-          },
-        ],
-        modalities: ["image", "text"],
-      }),
-    });
-    if (!res.ok) {
-      console.warn("Image gen failed", res.status, (await res.text()).slice(0, 300));
-      return null;
-    }
-    const json = (await res.json()) as { data?: Array<{ b64_json?: string }> };
-    const b64 = json.data?.[0]?.b64_json;
-    if (!b64) return null;
-    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-    return new Blob([bytes], { type: "image/png" });
-  } catch (e) {
-    console.warn("Image gen error", e);
-    return null;
-  }
+// Image generation is intentionally disabled until a dedicated image provider is configured.
+// Publishing safely falls back to a text-only Page post.
+export async function generateCaptionImage(_caption: string): Promise<Blob | null> {
+  return null;
 }
 
 // Publish a Page post. If an image is provided, uploads via /{pageId}/photos
