@@ -357,7 +357,7 @@ export const scanBrandVoice = createServerFn({ method: "POST" })
         },
         {
           role: "user",
-          content: `Page name: ${page.name}\\nCategory: ${page.category ?? "n/a"}\\n\\nRecent posts:\\n${sample || "(no recent posts)"}`,
+          content: `Page name: ${page.name}\nCategory: ${page.category ?? "n/a"}\n\nRecent posts:\n${sample || "(no recent posts)"}`,
         },
       ],
       jsonMode: true,
@@ -430,7 +430,7 @@ export const triageItem = createServerFn({ method: "POST" })
         },
         {
           role: "user",
-          content: `Page: ${page.name}\\nKind: ${data.kind}\\nText: ${row.content}`,
+          content: `Page: ${page.name}\nKind: ${data.kind}\nText: ${row.content}`,
         },
       ],
       jsonMode: true,
