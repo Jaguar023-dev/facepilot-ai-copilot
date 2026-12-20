@@ -117,11 +117,11 @@ export const generateAutoReply = createServerFn({ method: "POST" })
     }
 
     const messages: Array<{ role: "system" | "user" | "assistant"; content: string }> = [
-      { role: "system", content: `${SYSTEM}\\n\\nPage: ${page.name}` },
+      { role: "system", content: `${SYSTEM}\n\nPage: ${page.name}` },
       ...history.map((t) => ({ role: t.role, content: t.content })),
       {
         role: "user",
-        content: `[${data.kind} from ${data.authorName ?? "user"}]\\n${data.text}`,
+        content: `[${data.kind} from ${data.authorName ?? "user"}]\n${data.text}`,
       },
     ];
     const { callNvidiaAI } = await import("@/server/nvidia-ai.server");
