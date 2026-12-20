@@ -1,5 +1,6 @@
-// Shared NVIDIA AI helper — server-only
+// Shared NVIDIA AI helper — server-only.
 const NVIDIA_API_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
+
 export const NVIDIA_MODELS = {
   nemotron: "nvidia/nemotron-3.5-bolt-e4b",
   minimax: "minimaxai/minimax-m3.1-flash",
@@ -7,12 +8,8 @@ export const NVIDIA_MODELS = {
 
 export type NvidiaModel = (typeof NVIDIA_MODELS)[keyof typeof NVIDIA_MODELS];
 
-const DEFAULT_MODEL: NvidiaModel = NVIDIA_MODELS.nemotron;
-const AI_REQUEST_TIMEOUT_MS = 60_000;
-
 interface NvidiaMessage {
   role: "system" | "user" | "assistant";
-  // Supports plain text and provider-compatible multimodal content blocks.
   content: string | Array<Record<string, unknown>>;
 }
 
@@ -23,38 +20,98 @@ interface NvidiaAIOptions {
   maxTokens?: number;
 }
 
-function getApiKey(model: NvidiaModel): string {
-  const apiKey =
-    model === NVIDIA_MODELS.minimax
-      ? process.env.NVIDIA_MINIMAX_API_KEY
-      : process.env.NVIDIA_NEMOTRON_API_KEY;
+const AI_REQUEST_TIMEOUT_MS = 60_000;
 
+function getSharedApiKey(): string {
+  // One NVIDIA account credential is shared by both model endpoints.
+  const apiKey = process.env.NVIDIA_API_KEY;
   if (!apiKey) {
-    const variable =
-      model === NVIDIA_MODELS.minimax
-        ? "NVIDIA_MINIMAX_API_KEY"
-        : "NVIDIA_NEMOTRON_API_KEY";
-    throw new Error(`${variable} is not configured.`);
+    throw new Error(
+      "NVIDIA_API_KEY is not configured. Configure one NVIDIA API key for both FACEPILOT models.",
+    );
   }
   return apiKey;
 }
 
 export async function callNvidiaAI(opts: NvidiaAIOptions): Promise<string> {
-  const model = opts.model ?? DEFAULT_MODEL;
-  const apiKey = getApiKey(model);
+  const model = opts.model ?? NVIDIA_MODELS.nemotron;
+  const apiKey = getSharedApiKey();
+  const isNemotron = model === NVIDIA_MODELS.nemotron;
   const body: Record<string, unknown> = {
     model,
     messages: opts.messages,
-    max_tokens: opts.maxTokens ?? 1024,
-    temperature: 0.7,
+    max_tokens: opts.maxTokens ?? (isNemotron ? 2048 : 4096),
+    temperature: 1,
+    top_p: 0.95,
+    seed: isNemotron ? 42 : 0,
     stream: false,
   };
-  if (opts.jsonMode) body.response_format = { type: "json_object" };
-  return requestChatCompletion(NVIDIA_API_URL, apiKey, body, model);
+  if (isNemotron) {
+    body.chat_template_kwargs = { enable_thinking: true };
+  }
+  if (opts.jsonMode) {
+    body.response_format = { type: "json_object" };
+  }
+  return requestChatCompletion(apiKey, body, model);
+}
+
+/**
+ * Two-model workflow: Nemotron creates the first answer; MiniMax receives
+ * the original task plus that answer and returns an independently reviewed
+ * final version. If either model is unavailable, the other can still answer.
+ */
+export async function callNvidiaCollaborativeAI(
+  opts: Omit<NvidiaAIOptions, "model">,
+): Promise<string> {
+  let nemotronDraft: string | undefined;
+
+  try {
+    nemotronDraft = await callNvidiaAI({
+      ...opts,
+      model: NVIDIA_MODELS.nemotron,
+    });
+  } catch (error) {
+    console.error("FACEPILOT Nemotron step unavailable; trying MiniMax:", error);
+  }
+
+  if (!nemotronDraft) {
+    // Degraded mode: MiniMax handles the original task on its own.
+    return callNvidiaAI({
+      ...opts,
+      model: NVIDIA_MODELS.minimax,
+    });
+  }
+
+  try {
+    const reviewMessages: NvidiaMessage[] = [
+      {
+        role: "system",
+        content:
+          "You are the independent quality reviewer and editor in FACEPILOT AI's two-model system. Review the original task and Nemotron's draft for accuracy, completeness, safety, clarity, and compliance with the requested output format. Improve the draft where useful. Do not mention internal model coordination. Return only the final answer. If JSON was requested, return valid JSON only and preserve the requested schema.",
+      },
+      ...opts.messages,
+      { role: "assistant", content: nemotronDraft },
+      {
+        role: "user",
+        content:
+          "Independently review and improve the preceding draft against the original instructions. Return the final answer only.",
+      },
+    ];
+
+    return await callNvidiaAI({
+      messages: reviewMessages,
+      model: NVIDIA_MODELS.minimax,
+      jsonMode: opts.jsonMode,
+      maxTokens: opts.maxTokens,
+    });
+  } catch (error) {
+    console.error("FACEPILOT MiniMax review unavailable; using Nemotron draft:", error);
+    // Degraded mode: keep the completed Nemotron result if review fails.
+    return nemotronDraft;
+  }
 }
 
 async function requestChatCompletion(
-  url: string,
   apiKey: string,
   body: Record<string, unknown>,
   label: string,
@@ -63,21 +120,26 @@ async function requestChatCompletion(
   const timeout = setTimeout(() => controller.abort(), AI_REQUEST_TIMEOUT_MS);
 
   try {
-    const response = await fetch(url, {
+    const response = await fetch(NVIDIA_API_URL, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
+        Accept: "application/json",
       },
       body: JSON.stringify(body),
       signal: controller.signal,
     });
 
     if (!response.ok) {
-      const text = await response.text();
-      console.error(`NVIDIA ${label} error:`, response.status, text);
-      if (response.status === 429) throw new Error("NVIDIA rate limit reached. Try again shortly.");
-      if (response.status === 401) throw new Error(`NVIDIA credentials for ${label} are invalid.`);
+      const providerMessage = await response.text();
+      console.error(`NVIDIA ${label} error:`, response.status, providerMessage);
+      if (response.status === 429) {
+        throw new Error("NVIDIA rate limit reached. Try again shortly.");
+      }
+      if (response.status === 401 || response.status === 403) {
+        throw new Error(`NVIDIA authentication failed for ${label}.`);
+      }
       throw new Error(`NVIDIA request failed (${response.status}) for ${label}.`);
     }
 
@@ -86,7 +148,10 @@ async function requestChatCompletion(
     if (typeof content === "string" && content.trim()) return content;
     if (Array.isArray(content)) {
       const text = content
-        .filter((part: unknown) => typeof part === "object" && part !== null && "text" in part)
+        .filter(
+          (part: unknown) =>
+            typeof part === "object" && part !== null && "text" in part,
+        )
         .map((part: { text?: unknown }) => part.text)
         .filter((part: unknown): part is string => typeof part === "string")
         .join("\n");
