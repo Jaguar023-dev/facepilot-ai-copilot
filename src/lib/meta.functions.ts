@@ -347,35 +347,22 @@ export const scanBrandVoice = createServerFn({ method: "POST" })
       .slice(0, 25)
       .join("\n---\n");
 
-    const LOVABLE_API_KEY = process.env.LOVABLE_API_KEY;
-    if (!LOVABLE_API_KEY) throw new Error("AI gateway not configured");
-
-    const aiRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
-        messages: [
-          {
-            role: "system",
-            content:
-              "You analyze a Facebook Page's brand voice. Respond as JSON with keys: tone (string), top_themes (string[]), audience_profile (object with age_range, interests[], values[]), brand_voice (object with adjectives[], do[], dont[]), language (BCP47), summary (string). Be concise.",
-          },
-          {
-            role: "user",
-            content: `Page name: ${page.name}\nCategory: ${page.category ?? "n/a"}\n\nRecent posts:\n${sample || "(no recent posts)"}`,
-          },
-        ],
-        response_format: { type: "json_object" },
-      }),
+    const { callNvidiaAI } = await import("@/server/nvidia-ai.server");
+    const raw = await callNvidiaAI({
+      model: "meta/llama-3.3-70b-instruct",
+      messages: [
+        {
+          role: "system",
+          content: "You analyze a Facebook Page's brand voice. Respond as JSON with keys: tone (string), top_themes (string[]), audience_profile (object with age_range, interests[], values[]), brand_voice (object with adjectives[], do[], dont[]), language (BCP47), summary (string). Be concise.",
+        },
+        {
+          role: "user",
+          content: `Page name: ${page.name}\\nCategory: ${page.category ?? "n/a"}\\n\\nRecent posts:\\n${sample || "(no recent posts)"}`,
+        },
+      ],
+      jsonMode: true,
+      maxTokens: 1200,
     });
-
-    if (!aiRes.ok) {
-      const t = await aiRes.text();
-      throw new Error(`AI scan failed (${aiRes.status}): ${t.slice(0, 200)}`);
-    }
-    const aiJson = await aiRes.json();
-    const raw = aiJson.choices?.[0]?.message?.content ?? "{}";
     let parsed: Record<string, unknown> = {};
     try {
       parsed = JSON.parse(raw);
