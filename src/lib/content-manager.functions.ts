@@ -599,7 +599,7 @@ export const analyzePosts = createServerFn({ method: "POST" })
       maxTokens: 1200,
     });
     const text = response;
-    const cleaned = response.replace(/^```json\\s*|```\\s*$/g, "").trim();
+    const cleaned = response.replace(/^```json\s*|```\s*$/g, "").trim();
     let parsed: Record<string, unknown> = {};
     try {
       parsed = JSON.parse(cleaned);
