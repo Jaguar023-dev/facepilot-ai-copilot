@@ -587,7 +587,7 @@ export const analyzePosts = createServerFn({ method: "POST" })
       .eq("page_id", page.id)
       .in("fb_post_id", data.fbPostIds);
 
-    const prompt = `Analyze these ${posts?.length ?? 0} Facebook Page posts and return JSON with keys: top_topics (string[]), best_posting_times (string[]), audience_interests (string[]), engagement_patterns (string), viral_indicators (string[]). Posts:\\n${JSON.stringify(posts ?? []).slice(0, 12000)}`;
+    const prompt = `Analyze these ${posts?.length ?? 0} Facebook Page posts and return JSON with keys: top_topics (string[]), best_posting_times (string[]), audience_interests (string[]), engagement_patterns (string), viral_indicators (string[]). Posts:\n${JSON.stringify(posts ?? []).slice(0, 12000)}`;
     const { callNvidiaAI } = await import("@/server/nvidia-ai.server");
     const response = await callNvidiaAI({
       model: "meta/llama-3.3-70b-instruct",
@@ -599,6 +599,7 @@ export const analyzePosts = createServerFn({ method: "POST" })
       maxTokens: 1200,
     });
     const text = response;
+    const cleaned = response.replace(/^```json\\s*|```\\s*$/g, "").trim();
     let parsed: Record<string, unknown> = {};
     try {
       parsed = JSON.parse(cleaned);
