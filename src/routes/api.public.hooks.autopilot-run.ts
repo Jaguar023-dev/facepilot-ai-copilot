@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { authorizeCron } from "@/server/cron-auth.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { getMetaCredsForWorkspace, publishPagePost, generateCaptionImage } from "@/server/meta.helpers";
 import { callNvidiaAI } from "@/server/nvidia-ai.server";
@@ -9,7 +10,9 @@ import { callNvidiaAI } from "@/server/nvidia-ai.server";
 export const Route = createFileRoute("/api/public/hooks/autopilot-run")({
   server: {
     handlers: {
-      POST: async () => {
+      POST: async ({ request }) => {
+        const unauthorized = authorizeCron(request);
+        if (unauthorized) return unauthorized;
         const now = new Date().toISOString();
         const { data: due, error } = await supabaseAdmin
           .from("autopilot_configs")
