@@ -1,0 +1,15 @@
+{
+  "appId": "ai.facepilot.app",
+  "appName": "FACEPILOT AI",
+  "webDir": "www",
+  "server": {
+    "url": "https://facepilot-ai.vercel.app",
+    "cleartext": false,
+    "allowNavigation": [
+      "facepilot-ai.vercel.app",
+      "*.supabase.co",
+      "facebook.com",
+      "*.facebook.com"
+    ]
+  }
+}
